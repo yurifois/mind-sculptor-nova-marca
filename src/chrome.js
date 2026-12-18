@@ -163,7 +163,7 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
     intro.t = reduced ? 99 : t
     document.documentElement.style.setProperty('--intro', Math.min(1, Math.max(0, (t - 2.9) / .9)).toFixed(3))
     const y = window.scrollY; vel = vel * .85 + (y - lastY) * .15; lastY = y
-    const fk = mouse.finger ? .85 : .22; mouse.x += (mouse.tx - mouse.x) * fk; mouse.y += (mouse.ty - mouse.y) * fk; mouse.r += (mouse.tr - mouse.r) * .12
+    const fk = mouse.finger ? 1 : .22; mouse.x += (mouse.tx - mouse.x) * fk; mouse.y += (mouse.ty - mouse.y) * fk; mouse.r += (mouse.tr - mouse.r) * .12
 
     let n = 0
     const swirlNow = reduced ? 0 : 1 - ease((intro.t - 2.5) / 1.3)
