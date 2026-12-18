@@ -30,7 +30,7 @@ def gravar(p, nome, w, h):
     destino = os.path.abspath(os.path.join(OUT, f"manifesto-filme{'' if nome == 'pc' else '-cel'}.mp4"))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(pasta, "%04d.jpg"),
                     "-c:v", "libx264", "-preset", "slow", "-crf", "24", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", destino], check=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(pasta, f"{int(16.5 * FPS):04d}.jpg"),
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(pasta, f"{int(16 * FPS):04d}.jpg"),
                     "-q:v", "4", destino.replace(".mp4", ".jpg")], check=True)
     print("ok", destino)
 

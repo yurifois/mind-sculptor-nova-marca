@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Filme do manifesto (só para gravar)</title>
+<title>Filme da engrenagem (só para gravar)</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#0b0a09}
   body{font-family:'Geist Variable',system-ui,sans-serif;color:#f4efe8}
@@ -10,11 +10,11 @@
   .shade{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 30%,rgba(8,7,6,.7) 100%)}
   canvas{position:fixed;inset:0;width:100%;height:100%}
   .pc{position:fixed;left:0;top:0;display:grid;place-items:center;font:600 13px/1 'Geist Mono Variable',monospace;letter-spacing:.12em;text-transform:uppercase;color:#d24a12;z-index:2}
-  .cap{position:fixed;z-index:3;left:6vw;bottom:9vh;right:6vw}
+  .cap{position:fixed;z-index:3;left:8vw;bottom:15vh;right:8vw}
   .cap p{margin:0;font-weight:600;letter-spacing:-.03em;line-height:1;font-size:min(5.4vw,7.4vh)}
   .cap em{font-family:'Instrument Serif',serif;font-weight:400;letter-spacing:-.01em;color:#ff8a3a}
   .cap small{display:block;font:500 12px/1 'Geist Mono Variable',monospace;letter-spacing:.22em;color:#ff7a1c;margin-bottom:18px}
-  .logo{position:fixed;z-index:3;width:min(15vw,15vh*1.4);transform:translate(-50%,-50%)}
+  .logo{position:fixed;z-index:3;width:calc(150px * min(100vw,100vh) / 720);transform:translate(-50%,-50%)}
   .mark{position:fixed;z-index:3;left:0;right:0;text-align:center}
   .mark b{display:block;font-weight:700;letter-spacing:.32em;font-size:min(2.4vw,3.4vh)}
   .mark em{display:block;margin-top:10px;font-family:'Instrument Serif',serif;font-size:min(3.6vw,5vh);color:#ff8a3a}
@@ -51,58 +51,75 @@ const els = names.map((n, i) => {
   d.dataset.delay = String(i * .06)
   box.appendChild(d); return d
 })
-// posições soltas (fração da tela) e o caminho
+// posições soltas (fração da tela)
 const loose = portrait
   ? [[.24,.16],[.72,.12],[.5,.27],[.2,.38],[.78,.34],[.36,.52],[.7,.5],[.26,.64]]
   : [[.16,.2],[.38,.13],[.62,.22],[.85,.15],[.12,.5],[.34,.42],[.6,.52],[.86,.44]]
 const ease = x => (x <= 0 ? 0 : x >= 1 ? 1 : x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
 const lerp = (a, b, f) => a + (b - a) * f
 const seg = (t, a, b) => ease((t - a) / (b - a))
+const mk = (cls = '') => { const d = document.createElement('div'); d.className = 'pc ' + cls; d.dataset.chrome = ''; d.dataset.intro = ''; box.appendChild(d); return d }
+
+// engrenagem grande (cubo + 8 dentes = as frentes) e engrenagem pequena (cubo + 6 dentes)
+const hub = mk(), hub2 = mk()
+const teeth2 = Array.from({ length: 6 }, () => mk())
+const G = portrait ? { x: W * .5 - 60 * S, y: H * .3 } : { x: W * .4, y: H * .42 }
+const HUB = 112 * S, TOOTH = 58 * S, RING = HUB + 16 * S
+const HUB2 = 58 * S, TOOTH2 = 38 * S, RING2 = HUB2 + 12 * S
+const dir = portrait ? [.5, .866] : [.906, .423]
+const DIST = RING + TOOTH / 2 + RING2 + TOOTH2 / 2 + 2 * S
+const G2 = { x: G.x + dir[0] * DIST, y: G.y + dir[1] * DIST }
+const spin = t => { const u = Math.max(0, t - 7.4); return .55 * (u - (u > 3 ? 0 : 0)) * Math.min(1, u / 3) }
 
 const caps = [
-  [3.6, 7.4, '<small>✦ MANIFESTO</small><p>Oito frentes. Oito fornecedores.<br><em>Nenhum caminho.</em></p>'],
-  [7.6, 10.6, '<small>✦ MANIFESTO</small><p>Não criamos peças soltas.</p>'],
-  [10.8, 14.2, '<small>✦ MANIFESTO</small><p>Não criamos peças soltas.<br><em>Criamos caminhos.</em></p>'],
+  [3.6, 7.2, '<small>✦ A ENGRENAGEM</small><p>Oito frentes. Oito fornecedores.<br><em>Nada se move.</em></p>'],
+  [7.4, 10.6, '<small>✦ A ENGRENAGEM</small><p>Peça solta não gira nada.</p>'],
+  [10.8, 14.8, '<small>✦ A ENGRENAGEM</small><p>Encaixadas, <em>viram um sistema.</em></p>'],
+  [15, 19.3, '<small>✦ MIND SCULPTOR</small><p>Cada peça <em>move a próxima.</em></p>'],
 ]
 const cap = document.getElementById('cap'), logo = document.getElementById('logo'), mark = document.getElementById('mark'), fade = document.getElementById('fade')
+mark.remove()
 const video = document.querySelector('.bg')
 const chrome = startChrome(document.getElementById('c'), { manual: true, shadow: .36, tint: -1,
-  extraK: t => 34 * seg(t, 10.2, 11.4) * (1 - seg(t, 16, 17)) })
+  extraK: t => 8 * seg(t, 9.2, 10.4) })
 
-const cx = W / 2, cy = portrait ? H * .42 : H * .44
+const place = (el, x, y, w, h, r, b) => {
+  el.style.width = Math.max(0, w) + 'px'; el.style.height = Math.max(0, h) + 'px'
+  el.style.transform = `translate(${x - w / 2}px,${y - h / 2}px)`
+  el.dataset.r = String(r); el.dataset.b = String(b)
+}
 function layout(t) {
-  const toRow = seg(t, 7.6, 9.8)        // alinham
-  const fuse = seg(t, 10.2, 11.8)       // encostam e viram um caminho
-  const toCore = seg(t, 13.6, 15.2)     // o caminho vira o núcleo
-  const core = 190 * S
+  const toGear = seg(t, 7.4, 9.6)
+  const a0 = spin(t)
   els.forEach((el, i) => {
     const [fx, fy] = loose[i]
-    const wob = 1 - toRow
-    let x = fx * W + Math.sin(t * .9 + i * 1.7) * 10 * S * wob
-    let y = fy * H + Math.cos(t * .8 + i * 2.3) * 8 * S * wob
-    const pitch = lerp((portrait ? ph : pw) + 26 * S, (portrait ? ph : pw) - 2 * S, fuse)
-    const off = (i - 3.5) * pitch
-    const rx = portrait ? cx : cx + off, ry = portrait ? cy + off : cy
-    x = lerp(x, rx, toRow); y = lerp(y, ry, toRow)
-    let w = pw, h = ph
-    x = lerp(x, cx, toCore); y = lerp(y, cy, toCore)
-    w = lerp(w, core, toCore); h = lerp(h, core, toCore)
-    el.style.width = w + 'px'; el.style.height = h + 'px'
-    el.style.transform = `translate(${x - w / 2}px,${y - h / 2}px)`
-    el.style.color = `rgba(210,74,18,${Math.min(seg(t, 3.2, 3.9), 1 - seg(t, 10, 10.8))})`
-    el.dataset.r = String(lerp(22 * S, core / 2, toCore))
-    el.dataset.b = String(lerp(14 * S, 30 * S, toCore))
+    const wob = 1 - toGear
+    const lx = fx * W + Math.sin(t * .9 + i * 1.7) * 10 * S * wob
+    const ly = fy * H + Math.cos(t * .8 + i * 2.3) * 8 * S * wob
+    const ang = i / 8 * Math.PI * 2 + a0
+    const gx = G.x + Math.cos(ang) * RING, gy = G.y + Math.sin(ang) * RING
+    const w = lerp(pw, TOOTH, toGear), h = lerp(ph, TOOTH, toGear)
+    place(el, lerp(lx, gx, toGear), lerp(ly, gy, toGear), w, h, lerp(22 * S, 13 * S, toGear), lerp(14 * S, 12 * S, toGear))
+    el.style.color = `rgba(210,74,18,${Math.min(seg(t, 3.2, 3.9), 1 - seg(t, 7.6, 8.4))})`
+  })
+  const hs = HUB * 2 * seg(t, 8.4, 9.8)
+  place(hub, G.x, G.y, hs, hs, hs / 2, 30 * S)
+  const hs2 = HUB2 * 2 * seg(t, 10, 11.2)
+  place(hub2, G2.x, G2.y, hs2, hs2, hs2 / 2, 18 * S)
+  const a2 = -a0 * (8 / 6) + Math.PI / 6
+  teeth2.forEach((el, i) => {
+    const g = seg(t, 10.4, 11.6), ang = i / 6 * Math.PI * 2 + a2
+    const r = lerp(HUB2 * .4, RING2, g), s = TOOTH2 * g
+    place(el, G2.x + Math.cos(ang) * r, G2.y + Math.sin(ang) * r, s, s, 9 * S, 9 * S)
   })
   const c = caps.find(([a, b]) => t >= a - .1 && t < b)
   const html = c ? c[2] : ''
   if (cap.dataset.h !== html) { cap.innerHTML = html; cap.dataset.h = html }
   cap.style.opacity = c ? Math.min(seg(t, c[0], c[0] + .6), 1 - seg(t, c[1] - .5, c[1])) : 0
   cap.style.transform = `translateY(${(1 - (c ? seg(t, c[0], c[0] + .8) : 1)) * 18}px)`
-  logo.style.left = cx + 'px'; logo.style.top = cy + 'px'
-  logo.style.opacity = seg(t, 14.6, 15.6)
-  logo.style.transform = `translate(-50%,-50%) scale(${lerp(.7, 1, seg(t, 14.6, 16))})`
-  mark.style.top = (cy + core / 2 + 34 * S) + 'px'
-  mark.style.opacity = seg(t, 15.6, 16.6)
+  logo.style.width = (150 * S) + "px"; logo.style.left = G.x + 'px'; logo.style.top = G.y + 'px'
+  logo.style.opacity = seg(t, 11, 12)
+  logo.style.transform = `translate(-50%,-50%) scale(${lerp(.7, 1, seg(t, 11, 12.4))})`
   fade.style.opacity = Math.max(1 - seg(t, 0, .5), seg(t, DUR - .8, DUR))
 }
 

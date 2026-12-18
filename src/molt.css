@@ -357,7 +357,7 @@ h1{font-size:clamp(40px,min(5.6vw,10vh),96px)}
 }
 
 /* ===== laranja metálico (o degradê do logo: âmbar em cima, laranja, vermelho embaixo, com brilho) ===== */
-:root{--metal-or:linear-gradient(180deg,#ffd07a 0%,#ffa337 22%,#ff7a1c 44%,#e04a10 62%,#b9300b 78%,#ff8f3e 92%,#ffc27a 100%)}
+:root{--metal-or:linear-gradient(0deg,#ffd07a 0%,#ffa337 22%,#ff7a1c 44%,#e04a10 62%,#b9300b 78%,#ff8f3e 92%,#ffc27a 100%)}
 .metal-txt,.core-big,.core-big span,.core-head b,.dial b{
   background:var(--metal-or);-webkit-background-clip:text;background-clip:text;color:transparent;
   -webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.55)) drop-shadow(0 -1px 0 rgba(90,20,0,.25))}
