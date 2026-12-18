@@ -135,9 +135,14 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
 
   const touch = matchMedia('(pointer: coarse)').matches
   const mouse = { x: -999, y: -999, tx: -999, ty: -999, r: 0, tr: 0 }
-  const onMove = e => { mouse.tx = e.clientX; mouse.ty = e.clientY; mouse.tr = touch ? 0 : 11 }
+  const onMove = e => { if (e.pointerType === 'touch') return; mouse.tx = e.clientX; mouse.ty = e.clientY; mouse.tr = touch ? 0 : 11 }
   const onLeave = () => { mouse.tr = 0 }
+  // no celular a gota segue o dedo enquanto ele arrasta (inclusive rolando a página)
+  const onTouch = e => { const p = e.touches[0]; if (!p) return; if (mouse.tr === 0 && mouse.r < 1) { mouse.x = p.clientX; mouse.y = p.clientY } mouse.tx = p.clientX; mouse.ty = p.clientY; mouse.tr = 16 }
+  const onTouchEnd = e => { if (!e.touches.length) mouse.tr = 0 }
   addEventListener('pointermove', onMove); document.addEventListener('pointerleave', onLeave)
+  addEventListener('touchstart', onTouch, { passive: true }); addEventListener('touchmove', onTouch, { passive: true })
+  addEventListener('touchend', onTouchEnd, { passive: true }); addEventListener('touchcancel', onTouchEnd, { passive: true })
 
   // estado de entrada de cada peça (aparece como gota que cresce)
   const state = new WeakMap()
@@ -211,5 +216,5 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
   }
   if (manual) return { draw, collect }
   raf = requestAnimationFrame(frame)
-  return () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('pointermove', onMove); mo.disconnect() }
+  return () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('pointermove', onMove); removeEventListener('touchstart', onTouch); removeEventListener('touchmove', onTouch); removeEventListener('touchend', onTouchEnd); removeEventListener('touchcancel', onTouchEnd); mo.disconnect() }
 }
