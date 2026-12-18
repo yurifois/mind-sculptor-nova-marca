@@ -46,7 +46,7 @@ function Hero() {
     <header className="top">
       <Logo/>
       <nav className="menu" data-chrome data-r="pill" data-intro data-delay=".05" aria-label="Seções">
-        <a href="#frentes">Frentes</a><a href="#processo">Processo</a><a href="#engrenagem">Engrenagem</a><a href="#diferenca">Diferença</a><a href="#contato">Contato</a>
+        <a href="#frentes">Frentes</a><a href="#processo">Processo</a><a href="#encaixe">Encaixe</a><a href="#diferenca">Diferença</a><a href="#contato">Contato</a>
       </nav>
       <a className="pill top-cta" href="#contato" data-tint data-chrome data-r="pill" data-intro data-delay=".12">Diagnóstico gratuito <Seta/></a>
     </header>
@@ -58,9 +58,9 @@ function Hero() {
         <p className="lead">Mais de 10 anos de marketing e 30+ clientes atendidos, agora com uma agência inteira por trás.</p>
         <div className="hero-actions">
           <a className="pill big" href="#contato" data-tint data-chrome data-r="pill" data-intro data-delay=".2">Quero meu diagnóstico <Seta/></a>
-          <a className="play" href="#engrenagem" aria-label="Ver a engrenagem" onClick={() => setTimeout(() => dispatchEvent(new Event("manifesto:play")), 700)}>
+          <a className="play" href="#encaixe" aria-label="Ver o encaixe" onClick={() => setTimeout(() => dispatchEvent(new Event("manifesto:play")), 700)}>
             <span className="play-ball" data-chrome data-r="pill" data-intro data-delay=".26"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M2 1 17 10 2 19Z" fill="#141414"/></svg></span>
-            <span><b>Ver a engrenagem</b><small>00:20 · O SISTEMA</small></span>
+            <span><b>Ver o encaixe</b><small>00:17 · A MARCA</small></span>
           </a>
         </div>
       </div>
@@ -142,13 +142,13 @@ function Manifesto() {
     addEventListener('manifesto:play', again)
     return () => { io.disconnect(); v.removeEventListener('playing', on); removeEventListener('manifesto:play', again) }
   }, [])
-  return <section className="sec manifesto" id="engrenagem">
-    <h2 className="sr-only">A engrenagem: oito frentes soltas não movem nada. Encaixadas, viram um sistema. Cada peça move a próxima.</h2>
+  return <section className="sec manifesto" id="encaixe">
+    <h2 className="sr-only">O encaixe: toda marca é um quebra-cabeça. Cada peça no lugar certo. Escultura de marca.</h2>
     <div className="frame" data-chrome data-r="46" data-b="16">
       <div className="frame-media" onClick={() => { const v = ref.current; v && (v.paused ? v.play().catch(() => {}) : v.pause()) }}>
-        <video ref={ref} muted loop playsInline autoPlay preload="auto" poster="/video/engrenagem.jpg" aria-label="Filme: as oito frentes viram os dentes de uma engrenagem que gira em volta do logo da Mind Sculptor">
-          <source src="/video/engrenagem-cel.mp4" media="(max-width: 760px)" type="video/mp4"/>
-          <source src="/video/engrenagem.mp4" type="video/mp4"/>
+        <video ref={ref} muted loop playsInline autoPlay preload="auto" poster="/video/encaixe.jpg" aria-label="Filme: as peças de quebra-cabeça do logo chegam em metal prata, encaixam no lugar certo e ganham as cores da Mind Sculptor">
+          <source src="/video/encaixe-cel.mp4" media="(max-width: 760px)" type="video/mp4"/>
+          <source src="/video/encaixe.mp4" type="video/mp4"/>
         </video>
       </div>
     </div>
