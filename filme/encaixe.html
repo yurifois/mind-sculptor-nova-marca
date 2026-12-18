@@ -29,7 +29,7 @@ import '@fontsource/instrument-serif/400-italic.css'
 
 // O filme: o logo cortado nas suas 10 peças reais de quebra-cabeça. As peças chegam como
 // metal líquido prata, cada uma encaixa no seu lugar, e o metal esfria nas cores do logo.
-const DUR = 17
+const DUR = 21
 const W = innerWidth, H = innerHeight, portrait = H > W
 const cv = document.getElementById('c'), ctx = cv.getContext('2d')
 const DPR = 1
@@ -66,15 +66,20 @@ const seg = (t, a, b) => io((t - a) / (b - a))
 
 // ordem de chegada: de baixo para cima, a peça que "voa" do logo por último
 const P = meta.pecas.map((p, i) => ({ ...p, i, cx: p.x + p.w / 2, cy: p.y + p.h / 2 }))
-const order = [...P].sort((a, b) => (b.cy - a.cy) + (a.w * a.h > 300000 && a.cx > meta.w * .7 ? 9999 : 0) - (b.w * b.h > 300000 && b.cx > meta.w * .7 ? 9999 : 0))
+const solta = P.reduce((m, p) => (p.x + p.w > m.x + m.w ? p : m))   // a peça que sai para fora do logo
+const order = [...P.filter(p => p !== solta).sort((a, b) => b.cy - a.cy), solta]
+// cada etapa: o nome aparece, meio segundo depois a peça voa e encaixa
+const STEP = 1.35, LEAD = .5, FL = 1.05
+const ETAPAS = ['Diagnóstico', 'Pesquisa de público', 'Posicionamento', 'Branding', 'Identidade visual',
+  'Conteúdo', 'Site e presença', 'Tráfego pago', 'Conversão e vendas', 'Escala']
 order.forEach((p, k) => {
-  p.t0 = 1.1 + k * .55
+  p.t0 = 1 + k * STEP + LEAD
   const ang = (k * 2.39996) % (Math.PI * 2)
   const R = Math.hypot(W, H) * .62
   p.sx = W / 2 + Math.cos(ang) * R; p.sy = H / 2 + Math.sin(ang) * R * .8
   p.rot = ((k % 2 ? 1 : -1) * (.5 + (k % 3) * .25))
 })
-const LAST = Math.max(...P.map(p => p.t0)) + 1.5
+const LAST = Math.max(...P.map(p => p.t0)) + FL + .2
 
 function draw(t) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H)
@@ -87,7 +92,7 @@ function draw(t) {
     ctx.fillStyle = g; ctx.fillRect(LX - LW, LY + LH * .7, LW * 3, LH * .7)
   }
   for (const p of order) {
-    const f = (t - p.t0) / 1.4
+    const f = (t - p.t0) / FL
     if (f <= 0) continue
     const m = back(Math.min(f, 1)), e = ease(Math.min(f, 1))
     const tx = LX + p.cx * sc, ty = LY + p.cy * sc
@@ -107,7 +112,7 @@ function draw(t) {
     if (cAmt > 0) { ctx.globalAlpha = cAmt; ctx.drawImage(imgs[p.i], -w / 2, -h / 2, w, h) }
     ctx.restore()
     // estalo do encaixe: um anel de luz que se abre
-    const k = (t - p.t0 - 1.4) / .55
+    const k = (t - p.t0 - FL) / .55
     if (k > 0 && k < 1) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'
       const r = Math.max(w, h) * (.35 + k * .5)
@@ -117,7 +122,7 @@ function draw(t) {
     }
   }
   // brilho que atravessa o logo pronto (metal polido)
-  for (const s0 of [LAST + 1.6, LAST + 5.6]) {
+  for (const s0 of [LAST + 1.8, LAST + 4.4]) {
     const k = (t - s0) / 1.3
     if (k <= 0 || k >= 1) continue
     ctx.save(); ctx.globalCompositeOperation = 'source-atop'
@@ -129,9 +134,9 @@ function draw(t) {
 }
 
 const caps = [
-  [1.2, 5.9, '<small>✦ O ENCAIXE</small><p>Toda marca é<br><em>um quebra-cabeça.</em></p>'],
-  [6.1, LAST + .2, '<small>✦ O ENCAIXE</small><p>Cada peça<br><em>no lugar certo.</em></p>'],
-  [LAST + .5, 16.3, '<small>✦ MIND SCULPTOR</small><p>Escultura<br><em>de marca.</em></p>'],
+  ...ETAPAS.map((n, k) => [1 + k * STEP, k === 9 ? LAST + .25 : 1 + (k + 1) * STEP - .04,
+    `<small>✦ O ENCAIXE · ETAPA ${String(k + 1).padStart(2, '0')} / 10</small><p>${k === 9 ? `<em>${n}.</em>` : n + '.'}</p>`, .22]),
+  [LAST + .4, DUR - .7, '<small>✦ MIND SCULPTOR</small><p>Escultura<br><em>de marca.</em></p>', .6],
 ]
 const cap = document.getElementById('cap'), fade = document.getElementById('fade')
 if (portrait) Object.assign(cap.style, { left: '9vw', right: '9vw', bottom: '15vh' })
@@ -142,8 +147,9 @@ function layout(t) {
   const c = caps.find(([a, b]) => t >= a - .1 && t < b)
   const html = c ? c[2] : ''
   if (cap.dataset.h !== html) { cap.innerHTML = html; cap.dataset.h = html; const pp = cap.querySelector('p'); if (pp) pp.style.fontSize = capSize + 'px' }
-  cap.style.opacity = c ? Math.min(seg(t, c[0], c[0] + .6), 1 - seg(t, c[1] - .5, c[1])) : 0
-  const dy = (1 - (c ? seg(t, c[0], c[0] + .8) : 1)) * 18
+  const fi = c ? c[3] : .6
+  cap.style.opacity = c ? Math.min(seg(t, c[0], c[0] + fi), 1 - seg(t, c[1] - fi, c[1])) : 0
+  const dy = (1 - (c ? seg(t, c[0], c[0] + fi * 1.4) : 1)) * 18
   cap.style.transform = portrait ? `translateY(${dy}px)` : `translateY(calc(-50% + ${dy}px))`
   fade.style.opacity = Math.max(1 - seg(t, 0, .5), seg(t, DUR - .8, DUR))
 }

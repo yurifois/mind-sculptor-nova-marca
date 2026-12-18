@@ -138,8 +138,8 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
   const onMove = e => { if (e.pointerType === "touch") return; mouse.finger = false; mouse.tx = e.clientX; mouse.ty = e.clientY; mouse.tr = touch ? 0 : 11 }
   const onLeave = () => { mouse.tr = 0 }
   // no celular a gota segue o dedo enquanto ele arrasta (inclusive rolando a página)
-  const onTouch = e => { const p = e.touches[0]; if (!p) return; if (mouse.tr === 0 && mouse.r < 1) { mouse.x = p.clientX; mouse.y = p.clientY } mouse.tx = p.clientX; mouse.ty = p.clientY; mouse.tr = 16; mouse.finger = true }
-  const onTouchEnd = e => { if (!e.touches.length) mouse.tr = 0 }
+  const onTouch = e => { const p = e.touches[0]; if (!p) return; if (mouse.tr === 0 && mouse.r < 1) { mouse.x = p.clientX; mouse.y = p.clientY } mouse.tx = p.clientX; mouse.ty = p.clientY; mouse.tr = 0; mouse.finger = true; mouse.down = true }
+  const onTouchEnd = e => { if (!e.touches.length) { mouse.tr = 0; mouse.down = false } }
   addEventListener('pointermove', onMove); document.addEventListener('pointerleave', onLeave)
   addEventListener('touchstart', onTouch, { passive: true }); addEventListener('touchmove', onTouch, { passive: true })
   addEventListener('touchend', onTouchEnd, { passive: true }); addEventListener('touchcancel', onTouchEnd, { passive: true })
@@ -201,7 +201,7 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
       const r = el.dataset.r === 'pill' ? 999 : parseFloat(el.dataset.r || 28)
       const bev = parseFloat(el.dataset.b || Math.min(22, b.height / 2, b.width / 2))
       R.set([x, yy, hw, hh], n * 4)
-      P.set([r * Math.max(e, .4), bev * Math.max(e, .3), parseFloat(el.dataset.rip || 0) + (el.matches(':hover') ? 1.4 : 0) + swirlNow * 2.2, tint < 0 ? 0 : (el.hasAttribute('data-tint') ? 1 : 0)], n * 4)
+      P.set([r * Math.max(e, .4), bev * Math.max(e, .3), parseFloat(el.dataset.rip || 0) + (el.matches(':hover') || (mouse.down && mouse.tx > b.left && mouse.tx < b.right && mouse.ty > b.top && mouse.ty < b.bottom) ? 1.6 : 0) + swirlNow * 2.2, tint < 0 ? 0 : (el.hasAttribute('data-tint') ? 1 : 0)], n * 4)
       n++
     }
     const introK = T < INTRO_END ? 26 + 110 * (1 - ease((T - 1.9) / 1.4)) : 0

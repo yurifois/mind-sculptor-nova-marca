@@ -60,7 +60,7 @@ function Hero() {
           <a className="pill big" href="#contato" data-tint data-chrome data-r="pill" data-intro data-delay=".2">Quero meu diagnóstico <Seta/></a>
           <a className="play" href="#encaixe" aria-label="Ver o encaixe" onClick={() => setTimeout(() => dispatchEvent(new Event("manifesto:play")), 700)}>
             <span className="play-ball" data-chrome data-r="pill" data-intro data-delay=".26"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M2 1 17 10 2 19Z" fill="#141414"/></svg></span>
-            <span><b>Ver o encaixe</b><small>00:17 · A MARCA</small></span>
+            <span><b>Ver o encaixe</b><small>00:21 · A MARCA</small></span>
           </a>
         </div>
       </div>
@@ -146,9 +146,9 @@ function Manifesto() {
     <h2 className="sr-only">O encaixe: toda marca é um quebra-cabeça. Cada peça no lugar certo. Escultura de marca.</h2>
     <div className="frame" data-chrome data-r="46" data-b="16">
       <div className="frame-media" onClick={() => { const v = ref.current; v && (v.paused ? v.play().catch(() => {}) : v.pause()) }}>
-        <video ref={ref} muted loop playsInline autoPlay preload="auto" poster="/video/encaixe.jpg" aria-label="Filme: as peças de quebra-cabeça do logo chegam em metal prata, encaixam no lugar certo e ganham as cores da Mind Sculptor">
-          <source src="/video/encaixe-cel.mp4" media="(max-width: 760px)" type="video/mp4"/>
-          <source src="/video/encaixe.mp4" type="video/mp4"/>
+        <video ref={ref} muted loop playsInline autoPlay preload="auto" poster="/video/encaixe-etapas.jpg" aria-label="Filme: as peças de quebra-cabeça do logo chegam em metal prata, encaixam no lugar certo e ganham as cores da Mind Sculptor">
+          <source src="/video/encaixe-etapas-cel.mp4" media="(max-width: 760px)" type="video/mp4"/>
+          <source src="/video/encaixe-etapas.mp4" type="video/mp4"/>
         </video>
       </div>
     </div>

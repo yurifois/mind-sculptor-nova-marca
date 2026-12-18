@@ -396,10 +396,10 @@ h1{font-size:clamp(40px,min(5.6vw,10vh),96px)}
   filter:none}
 @media (max-width:760px){.metal-txt{padding:.18em .45em .22em;border-radius:8px}}
 /* manifesto nunca fica preto: a imagem do filme fica atrás e o vídeo só aparece quando está tocando */
-.frame-media{background:#0b0a09 url(/video/encaixe.jpg) center/cover no-repeat;cursor:pointer}
+.frame-media{background:#0b0a09 url(/video/encaixe-etapas.jpg) center/cover no-repeat;cursor:pointer}
 .frame-media video{opacity:0;transition:opacity .6s}
 .frame-media video.on{opacity:1}
-@media (max-width:760px){.frame-media{background-image:url(/video/encaixe-cel.jpg)}}
+@media (max-width:760px){.frame-media{background-image:url(/video/encaixe-etapas-cel.jpg)}}
 
 /* ===== celular: ajustes vistos no aparelho ===== */
 @media (max-width:760px){
