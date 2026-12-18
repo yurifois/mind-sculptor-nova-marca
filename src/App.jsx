@@ -146,9 +146,9 @@ function Manifesto() {
     <h2 className="sr-only">A engrenagem: oito frentes soltas não movem nada. Encaixadas, viram um sistema. Cada peça move a próxima.</h2>
     <div className="frame" data-chrome data-r="46" data-b="16">
       <div className="frame-media" onClick={() => { const v = ref.current; v && (v.paused ? v.play().catch(() => {}) : v.pause()) }}>
-        <video ref={ref} muted loop playsInline autoPlay preload="auto" poster="/video/manifesto-filme.jpg" aria-label="Filme: as oito frentes viram os dentes de uma engrenagem que gira em volta do logo da Mind Sculptor">
-          <source src="/video/manifesto-filme-cel.mp4" media="(max-width: 760px)" type="video/mp4"/>
-          <source src="/video/manifesto-filme.mp4" type="video/mp4"/>
+        <video ref={ref} muted loop playsInline autoPlay preload="auto" poster="/video/engrenagem.jpg" aria-label="Filme: as oito frentes viram os dentes de uma engrenagem que gira em volta do logo da Mind Sculptor">
+          <source src="/video/engrenagem-cel.mp4" media="(max-width: 760px)" type="video/mp4"/>
+          <source src="/video/engrenagem.mp4" type="video/mp4"/>
         </video>
       </div>
     </div>

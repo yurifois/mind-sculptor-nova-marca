@@ -27,7 +27,7 @@ def gravar(p, nome, w, h):
         pg.screenshot(path=os.path.join(pasta, f"{i:04d}.jpg"), type="jpeg", quality=92)
         if i % 60 == 0: print(nome, i, "/", total, flush=True)
     br.close()
-    destino = os.path.abspath(os.path.join(OUT, f"manifesto-filme{'' if nome == 'pc' else '-cel'}.mp4"))
+    destino = os.path.abspath(os.path.join(OUT, f"engrenagem{'' if nome == 'pc' else '-cel'}.mp4"))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(pasta, "%04d.jpg"),
                     "-c:v", "libx264", "-preset", "slow", "-crf", "24", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", destino], check=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(pasta, f"{int(16 * FPS):04d}.jpg"),
