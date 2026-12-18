@@ -2,7 +2,7 @@
 
 Precisa do site rodando (npx vite --host 127.0.0.1 --port 5173).
 Uso: python filme/gravar.py
-Saída: public/video/manifesto-filme.mp4 (16:9) e manifesto-filme-cel.mp4 (9:16)
+Saída: public/video/engrenagem.mp4 (16:9) e engrenagem-cel.mp4 (9:16)
 """
 import os, shutil, subprocess, sys
 sys.path.insert(0, "E:/Claude/pylibs/playwright")
