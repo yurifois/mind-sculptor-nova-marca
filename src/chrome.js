@@ -1,0 +1,214 @@
+/* Metal líquido em WebGL.
+   Cada elemento com [data-chrome] vira uma peça de cromo desenhada atrás do HTML,
+   no mesmo lugar e tamanho. As peças se fundem quando se aproximam (união suave),
+   e a gota do cursor se mistura com elas. Sem WebGL, o CSS da classe .no-gl assume. */
+
+const MAX = 24
+
+const VERT = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`
+
+const FRAG = `precision highp float;
+#define MAX ${MAX}
+uniform vec2 uRes;      // tamanho em px css
+uniform float uDpr, uTime, uK;
+uniform int uN;
+uniform vec4 uR[MAX];   // centro x,y + meia largura/altura (px css, y para baixo)
+uniform vec4 uP[MAX];   // raio do canto, largura do chanfro, ondulação, tinta laranja (0..1)
+uniform vec3 uMouse;    // x, y, raio da gota do cursor
+uniform float uTint, uShadow, uLight, uSwirl;  // uSwirl: mármore prata/laranja da abertura  // uLight: 1 = ambiente claro (fundo creme/concreto)    // 0 = prata, 1 = laranja da marca
+
+float sdRB(vec2 p, vec2 b, float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+
+// devolve: distância, chanfro, ondulação, tinta
+vec4 field(vec2 p){
+  float d=1e5, bw=0., rw=0., tw=0., ws=0.;
+  for(int i=0;i<MAX;i++){
+    if(i>=uN) break;
+    vec4 R=uR[i]; vec4 P=uP[i];
+    float di=sdRB(p-R.xy,R.zw,min(P.x,min(R.z,R.w)));
+    d=smin(d,di,uK);
+    float w=1./(1.+max(di,0.)*max(di,0.)*.004);
+    bw+=w*P.y; rw+=w*P.z; tw+=w*P.w; ws+=w;
+  }
+  if(uMouse.z>.5) d=smin(d,length(p-uMouse.xy)-uMouse.z,uK*2.2+18.);
+  ws=max(ws,1e-4);
+  return vec4(d,max(bw/ws,6.),rw/ws,tw/ws);
+}
+
+float height(vec2 p){
+  vec4 f=field(p);
+  float s=clamp(-f.x/f.y,0.,1.);
+  float h=f.y*sqrt(1.-(1.-s)*(1.-s));
+  // ondulação viva na face plana
+  float fl=smoothstep(.7,1.,s);
+  float t=uTime;
+  float rip=sin(p.x*.021+t*.7)*sin(p.y*.017-t*.55)*.6
+           +sin(length(p-uMouse.xy)*.06-t*3.2)*exp(-length(p-uMouse.xy)/260.)*.9;
+  return h+fl*f.z*rip;
+}
+
+vec3 env(vec3 R){
+  float y=R.y, x=R.x, z=R.z;
+  vec3 c=mix(mix(vec3(.06,.06,.065),vec3(.34,.33,.31),uLight),vec3(.66,.665,.68),smoothstep(-.4,.6,y));
+  c+=vec3(.36)*smoothstep(.5,1.,z);                       // face de frente: prata clara
+  c+=vec3(1.)*exp(-pow((y-.6)*8.,2.))*.85;                  // faixa de luz de cima
+  c+=vec3(.9)*exp(-pow((x+.62)*7.,2.))*.35*step(-.1,y);     // luz lateral
+  c*=1.-mix(.8,.5,uLight)*exp(-pow((y+.12)*6.,2.))*(1.-z*z);               // faixa escura do horizonte
+  // softboxes de estúdio fora do centro: dão o brilho especular deslocado do cromo real
+  float sb1=smoothstep(.16,.1,abs(x+.42))*smoothstep(.13,.08,abs(y-.48));
+  float sb2=smoothstep(.07,.04,abs(x-.5))*smoothstep(.2,.14,abs(y-.25));
+  c+=vec3(1.)*sb1*1.1+vec3(.95,.97,1.)*sb2*.8;
+  // janelas altas ao fundo, bem sutis
+  c+=vec3(.07)*smoothstep(.35,.5,fract(x*4.+.2))*smoothstep(.45,.5,1.-fract(x*4.+.2))*smoothstep(.0,.4,y)*(1.-z);
+  c+=vec3(.05)*x;                                             // luz vem da esquerda
+  // borda de baixo em laranja METÁLICO (cobre polido): o reflexo continua sendo reflexo,
+  // só que tingido; em cima da faixa um âmbar claro, embaixo laranja profundo, e uma linha de brilho
+  float bot=smoothstep(-.42,-.8,y);
+  float lum=dot(c,vec3(.3,.59,.11));
+  float band=exp(-pow((y+.62)*7.,2.))*.9      // brilho claro no alto da faixa
+            +exp(-pow((y+.86)*14.,2.))*.75     // linha especular de baixo
+            +.18*sin(x*9.+y*3.)*(1.-z);        // variação do ambiente refletido
+  float v=clamp(lum*.55+band,0.,1.25);
+  vec3 cu=mix(vec3(.32,.06,.02),vec3(.86,.27,.05),smoothstep(.0,.35,v));
+  cu=mix(cu,vec3(1.,.56,.16),smoothstep(.3,.7,v));
+  cu=mix(cu,vec3(1.,.83,.55),smoothstep(.68,1.,v));
+  cu=mix(cu,vec3(1.,.97,.9),smoothstep(1.,1.22,v));
+  c=mix(c,cu,bot);
+  return c;
+}
+
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr;
+  vec4 f=field(p);
+  float d=f.x;
+  float a=smoothstep(.8,-.8,d);
+  float sh=uShadow*(1.-smoothstep(0.,26.,d))*step(0.,d);   // sombra em volta
+  if(a<=0.){gl_FragColor=vec4(0.,0.,0.,sh);return;}
+  float h=height(p), hx=height(p+vec2(1.,0.)), hy=height(p+vec2(0.,1.));
+  vec3 n=normalize(vec3(-(hx-h),(hy-h),1.));
+  vec3 V=normalize(vec3((p.x/uRes.x-.5)*.45,-(p.y/uRes.y-.5)*.45,-1.));
+  vec3 R=reflect(V,n);
+  vec3 col=env(R);
+  float fr=pow(1.-n.z,2.);
+  col=mix(col,col*.55,smoothstep(.55,.95,fr)*.6);
+  col=mix(col,col*1.12+.04,fr*.4);
+  // tingimento: a luminosidade do cromo vira o degradê do logo (vinho → vermelho → laranja → âmbar → brilho)
+  float L=dot(col,vec3(.299,.587,.114));
+  vec3 g=mix(vec3(.16,.03,.015),vec3(.72,.16,.05),smoothstep(.0,.35,L));
+  g=mix(g,vec3(.98,.42,.09),smoothstep(.3,.62,L));
+  g=mix(g,vec3(1.,.72,.3),smoothstep(.6,.85,L));
+  g=mix(g,vec3(1.,.95,.86),smoothstep(.85,1.1,L));
+  float t2=uTime;
+  float sw=p.x*.011+2.8*sin(p.y*.013+t2*1.4)+1.6*sin(length(p-uRes*.5)*.022-t2*2.4)+t2*1.8;
+  float marble=smoothstep(-.7,.9,sin(sw))*(.55+.45*smoothstep(.2,.9,L));   // veios suaves, mais fortes onde o metal brilha
+  col=mix(col,g,max(max(uTint,f.w*(1.-.6*uSwirl)),uSwirl*marble*.9));
+  gl_FragColor=vec4(col*a,a+sh*(1.-a));
+}`
+
+export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, light = 0 } = {}) {
+  const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false })
+  if (!gl) { document.documentElement.classList.add('no-gl'); document.documentElement.style.setProperty('--intro', 1); return () => {} }
+
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s)
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s }
+  const pr = gl.createProgram()
+  try { gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)) }
+  catch (e) { console.error(e); document.documentElement.classList.add('no-gl'); document.documentElement.style.setProperty('--intro', 1); return () => {} }
+  gl.linkProgram(pr); gl.useProgram(pr)
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+  const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+  const U = n => gl.getUniformLocation(pr, n)
+  const u = { res: U('uRes'), dpr: U('uDpr'), time: U('uTime'), k: U('uK'), n: U('uN'), r: U('uR'), p: U('uP'), mouse: U('uMouse'), tint: U('uTint'), shadow: U('uShadow'), light: U('uLight'), swirl: U('uSwirl') }
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+
+  let W = 0, H = 0, dpr = 1
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.25)
+    W = window.innerWidth; H = window.innerHeight
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr)
+    gl.viewport(0, 0, canvas.width, canvas.height)
+  }
+  resize(); addEventListener('resize', resize)
+
+  const touch = matchMedia('(pointer: coarse)').matches
+  const mouse = { x: -999, y: -999, tx: -999, ty: -999, r: 0, tr: 0 }
+  const onMove = e => { mouse.tx = e.clientX; mouse.ty = e.clientY; mouse.tr = touch ? 0 : 11 }
+  const onLeave = () => { mouse.tr = 0 }
+  addEventListener('pointermove', onMove); document.addEventListener('pointerleave', onLeave)
+
+  // estado de entrada de cada peça (aparece como gota que cresce)
+  const state = new WeakMap()
+  let els = []
+  const collect = () => { els = [...document.querySelectorAll('[data-chrome]')] }
+  collect(); const mo = new MutationObserver(collect); mo.observe(document.body, { childList: true, subtree: true })
+
+  // abertura: duas gotas caem, viram poça e a poça vira a interface
+  const intro = { t: reduced ? 99 : 0 }
+  const t0 = performance.now()
+  let lastY = window.scrollY, vel = 0, raf = 0
+  const R = new Float32Array(MAX * 4), P = new Float32Array(MAX * 4)
+  const INTRO_END = 3.6
+  const ease = x => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3))
+
+  const frame = now => {
+    raf = requestAnimationFrame(frame)
+    const t = (now - t0) / 1000
+    intro.t = reduced ? 99 : t
+    document.documentElement.style.setProperty('--intro', Math.min(1, Math.max(0, (t - 2.9) / .9)).toFixed(3))
+    const y = window.scrollY; vel = vel * .85 + (y - lastY) * .15; lastY = y
+    mouse.x += (mouse.tx - mouse.x) * .22; mouse.y += (mouse.ty - mouse.y) * .22; mouse.r += (mouse.tr - mouse.r) * .12
+
+    let n = 0
+    const swirlNow = reduced ? 0 : 1 - ease((intro.t - 2.5) / 1.3)
+    const cx = W * .5, cy = H * .5
+    // abertura: gotas prata e laranja caem de lados diferentes, se fundem numa poça
+    // marmorizada que gira, e a poça se abre na interface (que esfria para prata)
+    const T = intro.t
+    if (T < INTRO_END) {
+      const add = (x, y, hw, hh, tw) => { if (n < MAX && hw > .5) { R.set([x, y, hw, hh], n * 4); P.set([999, Math.min(hw, hh), .5, tw], n * 4); n++ } }
+      const drops = [[-W * .2, 0, 26, 0], [W * .16, .22, 22, 1], [-W * .05, .42, 17, 1], [W * .07, .58, 15, 0], [W * .24, .74, 12, 1]]
+      for (const [dx, d0, r0, tw] of drops) {
+        const f = ease((T - d0) / .85)
+        const toC = ease((T - d0 - .55) / .7)
+        const r = r0 * (1 - ease((T - 1.45) / .45))
+        add(cx + dx * (1 - toC), -80 + (cy + 80) * f, r, r * (1 + (1 - f) * .55), tw)
+      }
+      const pud = ease((T - 1.05) / .6) * (1 - ease((T - 2.3) / 1.1))
+      const wob = Math.sin(T * 7) * 6 * pud
+      add(cx, cy, 120 * pud + wob, 84 * pud - wob, .5)
+    }
+    for (const el of els) {
+      if (n >= MAX) break
+      const b = el.getBoundingClientRect()
+      if (b.bottom < -80 || b.top > H + 80 || b.width < 1) continue
+      let s = state.get(el)
+      if (!s) { s = { a: 0, delay: parseFloat(el.dataset.delay || 0) }; state.set(el, s) }
+      const isIntro = el.hasAttribute('data-intro')
+      let e
+      if (isIntro) e = ease((intro.t - 1.85 - s.delay) / 1.25)
+      else { if (b.top < H * .92) s.a = Math.min(1, s.a + 1 / 26); e = reduced ? 1 : ease(s.a - s.delay) }
+      if (e <= 0) continue
+      let x = b.left + b.width / 2, yy = b.top + b.height / 2
+      let hw = b.width / 2 * e, hh = b.height / 2 * e
+      if (isIntro && e < 1) { x = cx + (x - cx) * e; yy = cy + (yy - cy) * e; hw = Math.max(hw, 4); hh = Math.max(hh, 4) }
+      const r = el.dataset.r === 'pill' ? 999 : parseFloat(el.dataset.r || 28)
+      const bev = parseFloat(el.dataset.b || Math.min(22, b.height / 2, b.width / 2))
+      R.set([x, yy, hw, hh], n * 4)
+      P.set([r * Math.max(e, .4), bev * Math.max(e, .3), parseFloat(el.dataset.rip || 0) + (el.matches(':hover') ? 1.4 : 0) + swirlNow * 2.2, tint < 0 ? 0 : (el.hasAttribute('data-tint') ? 1 : 0)], n * 4)
+      n++
+    }
+    const introK = T < INTRO_END ? 26 + 110 * (1 - ease((T - 1.9) / 1.4)) : 0
+    const swirl = swirlNow
+    const k = 14 + Math.min(Math.abs(vel) * 1.2, 70) + introK
+
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
+    gl.uniform2f(u.res, W, H); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.time, t); gl.uniform1f(u.k, k)
+    gl.uniform1i(u.n, n); gl.uniform4fv(u.r, R); gl.uniform4fv(u.p, P)
+    gl.uniform3f(u.mouse, mouse.x, mouse.y, mouse.r); gl.uniform1f(u.tint, Math.max(tint, 0)); gl.uniform1f(u.shadow, shadow); gl.uniform1f(u.light, light); gl.uniform1f(u.swirl, swirl)
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
+  }
+  raf = requestAnimationFrame(frame)
+  return () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('pointermove', onMove); mo.disconnect() }
+}
