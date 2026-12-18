@@ -135,10 +135,10 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
 
   const touch = matchMedia('(pointer: coarse)').matches
   const mouse = { x: -999, y: -999, tx: -999, ty: -999, r: 0, tr: 0 }
-  const onMove = e => { if (e.pointerType === 'touch') return; mouse.tx = e.clientX; mouse.ty = e.clientY; mouse.tr = touch ? 0 : 11 }
+  const onMove = e => { if (e.pointerType === "touch") return; mouse.finger = false; mouse.tx = e.clientX; mouse.ty = e.clientY; mouse.tr = touch ? 0 : 11 }
   const onLeave = () => { mouse.tr = 0 }
   // no celular a gota segue o dedo enquanto ele arrasta (inclusive rolando a página)
-  const onTouch = e => { const p = e.touches[0]; if (!p) return; if (mouse.tr === 0 && mouse.r < 1) { mouse.x = p.clientX; mouse.y = p.clientY } mouse.tx = p.clientX; mouse.ty = p.clientY; mouse.tr = 16 }
+  const onTouch = e => { const p = e.touches[0]; if (!p) return; if (mouse.tr === 0 && mouse.r < 1) { mouse.x = p.clientX; mouse.y = p.clientY } mouse.tx = p.clientX; mouse.ty = p.clientY; mouse.tr = 16; mouse.finger = true }
   const onTouchEnd = e => { if (!e.touches.length) mouse.tr = 0 }
   addEventListener('pointermove', onMove); document.addEventListener('pointerleave', onLeave)
   addEventListener('touchstart', onTouch, { passive: true }); addEventListener('touchmove', onTouch, { passive: true })
@@ -163,7 +163,7 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
     intro.t = reduced ? 99 : t
     document.documentElement.style.setProperty('--intro', Math.min(1, Math.max(0, (t - 2.9) / .9)).toFixed(3))
     const y = window.scrollY; vel = vel * .85 + (y - lastY) * .15; lastY = y
-    mouse.x += (mouse.tx - mouse.x) * .22; mouse.y += (mouse.ty - mouse.y) * .22; mouse.r += (mouse.tr - mouse.r) * .12
+    const fk = mouse.finger ? .85 : .22; mouse.x += (mouse.tx - mouse.x) * fk; mouse.y += (mouse.ty - mouse.y) * fk; mouse.r += (mouse.tr - mouse.r) * .12
 
     let n = 0
     const swirlNow = reduced ? 0 : 1 - ease((intro.t - 2.5) / 1.3)
