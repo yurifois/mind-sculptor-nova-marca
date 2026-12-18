@@ -34,7 +34,7 @@ img{display:block;max-width:100%}
 ::selection{background:var(--acc);color:#111}
 em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
 
-canvas.chrome{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+canvas.chrome{position:fixed;left:0;top:0;z-index:0;pointer-events:none}
 main{position:relative;z-index:1}
 
 .label{font:500 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin:0 0 22px}
@@ -400,3 +400,29 @@ h1{font-size:clamp(40px,min(5.6vw,10vh),96px)}
 .frame-media video{opacity:0;transition:opacity .6s}
 .frame-media video.on{opacity:1}
 @media (max-width:760px){.frame-media{background-image:url(/video/encaixe-cel.jpg)}}
+
+/* ===== celular: ajustes vistos no aparelho ===== */
+@media (max-width:760px){
+  .hero-actions .pill.big{white-space:nowrap;font-size:14.5px;padding:0 18px;flex:0 1 auto}
+  .play{white-space:nowrap}
+  .card{padding:24px 26px 22px;max-height:380px}
+  .card p{margin-top:auto}
+  /* a moldura do filme no formato exato do vídeo em pé (nada cortado) */
+  .frame{height:auto;width:min(100%,calc(76svh * 9 / 16 + 32px));aspect-ratio:auto;margin:0 auto;padding:0}
+  .frame-media{position:relative;inset:auto;margin:16px;aspect-ratio:9/16;border-radius:26px}
+}
+@media (max-width:400px){
+  .hero-actions{gap:12px}
+  .play > span:not(.play-ball){display:none}
+  .hero-actions .pill.big{font-size:14px;padding:0 16px}
+}
+@media (max-width:760px){
+  .core{height:auto;min-height:0}
+  .core-in{padding:18px 20px 20px}
+  .core-stats small{font-size:8.5px;letter-spacing:.1em}
+}
+@media (max-width:760px){
+  .core{aspect-ratio:auto}
+  .core-in{position:relative;inset:auto;padding-bottom:28px}
+  #frentes .cards{scroll-padding-left:20px}
+}

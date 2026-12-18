@@ -128,9 +128,10 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
     dpr = Math.min(window.devicePixelRatio || 1, 1.25)
     W = window.innerWidth; H = window.innerHeight
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr)
+    canvas.style.width = W + "px"; canvas.style.height = H + "px"
     gl.viewport(0, 0, canvas.width, canvas.height)
   }
-  resize(); addEventListener('resize', resize)
+  resize(); addEventListener("resize", resize); window.visualViewport && visualViewport.addEventListener("resize", resize)
 
   const touch = matchMedia('(pointer: coarse)').matches
   const mouse = { x: -999, y: -999, tx: -999, ty: -999, r: 0, tr: 0 }
@@ -187,7 +188,7 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
       const isIntro = el.hasAttribute('data-intro')
       let e
       if (isIntro) e = ease((intro.t - 1.85 - s.delay) / 1.25)
-      else { if (b.top < H * .92) s.a = Math.min(1, s.a + 1 / 26); e = reduced ? 1 : ease(s.a - s.delay) }
+      else { if (b.top < H * .92) s.a = Math.min(1 + s.delay, s.a + 1 / 26); e = reduced ? 1 : ease(s.a - s.delay) }
       if (e <= 0) continue
       let x = b.left + b.width / 2, yy = b.top + b.height / 2
       let hw = b.width / 2 * e, hh = b.height / 2 * e
