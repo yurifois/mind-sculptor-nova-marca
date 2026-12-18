@@ -356,3 +356,20 @@ h1{font-size:clamp(40px,min(5.6vw,10vh),96px)}
   .form textarea{height:36px}
   .contato .lead{display:none}
 }
+
+/* ===== laranja metálico (o degradê do logo: âmbar em cima, laranja, vermelho embaixo, com brilho) ===== */
+:root{--metal-or:linear-gradient(180deg,#ffd07a 0%,#ffa337 22%,#ff7a1c 44%,#e04a10 62%,#b9300b 78%,#ff8f3e 92%,#ffc27a 100%)}
+.metal-txt,.core-big,.core-big span,.core-head b,.dial b{
+  background:var(--metal-or);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.55)) drop-shadow(0 -1px 0 rgba(90,20,0,.25))}
+.core-big span{display:inline-block}
+
+/* caixas de "Sistema vira venda": mais finas, mais espaço entre elas, frase centralizada */
+.diff{gap:clamp(16px,3.4vh,34px)}
+.com{padding:clamp(10px,1.5vh,14px) 48px clamp(16px,2.3vh,22px);text-align:center}
+.com small{margin-bottom:5px}
+.metal-txt{display:block;font-weight:650;letter-spacing:-.01em}
+@media (max-width:760px){
+  .diff{gap:clamp(10px,2vh,18px)}
+  .com{padding:9px 18px 15px}
+}

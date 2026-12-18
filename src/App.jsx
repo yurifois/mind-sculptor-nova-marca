@@ -162,7 +162,7 @@ function Diferenca() {
     <ul className="diff">
       {diferencas.map(([sem, com], i) => <li key={sem}>
         <span className="sem"><small>SEM SISTEMA</small><s>{sem}</s></span>
-        <span className="com" data-chrome data-r="pill" data-b="22" data-delay={i * .1}><small>COM A MIND SCULPTOR</small>{com}</span>
+        <span className="com" data-chrome data-r="pill" data-b="13" data-delay={i * .1}><small>COM A MIND SCULPTOR</small><b className="metal-txt">{com}</b></span>
       </li>)}
     </ul>
   </section>
