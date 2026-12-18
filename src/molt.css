@@ -373,3 +373,12 @@ h1{font-size:clamp(40px,min(5.6vw,10vh),96px)}
   .diff{gap:clamp(10px,2vh,18px)}
   .com{padding:9px 18px 15px}
 }
+
+/* mesmo laranja metálico nos títulos das 8 frentes e nos números do processo */
+.card h3,.node b{
+  background:var(--metal-or);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.55)) drop-shadow(0 -1px 0 rgba(90,20,0,.25))}
+/* nas caixas de "Sistema vira venda": alto-relevo, com sombra atrás das palavras */
+.metal-txt{
+  background:linear-gradient(180deg,#ffb45a 0%,#ff7a1c 38%,#d8420c 66%,#a52a08 100%);-webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 -1px 0 rgba(255,236,210,.75)) drop-shadow(0 2px 1px rgba(70,18,0,.6)) drop-shadow(0 4px 7px rgba(0,0,0,.35))}
