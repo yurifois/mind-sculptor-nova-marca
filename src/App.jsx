@@ -136,15 +136,17 @@ function Manifesto() {
     const v = ref.current; if (!v) return
     const io = new IntersectionObserver(([e]) => { e.isIntersecting ? v.play().catch(() => {}) : v.pause() }, { threshold: .35 })
     io.observe(v)
+    const on = () => v.classList.add('on')
+    v.addEventListener('playing', on)
     const again = () => { v.currentTime = 0; v.play().catch(() => {}) }
     addEventListener('manifesto:play', again)
-    return () => { io.disconnect(); removeEventListener('manifesto:play', again) }
+    return () => { io.disconnect(); v.removeEventListener('playing', on); removeEventListener('manifesto:play', again) }
   }, [])
   return <section className="sec manifesto" id="manifesto">
     <h2 className="sr-only">Manifesto: não criamos peças soltas. Criamos caminhos.</h2>
     <div className="frame" data-chrome data-r="46" data-b="16">
-      <div className="frame-media">
-        <video ref={ref} muted loop playsInline preload="metadata" poster="/video/manifesto-filme.jpg" aria-label="Filme do manifesto: oito frentes soltas se fundem num caminho só e viram a Mind Sculptor">
+      <div className="frame-media" onClick={() => { const v = ref.current; v && (v.paused ? v.play().catch(() => {}) : v.pause()) }}>
+        <video ref={ref} muted loop playsInline autoPlay preload="auto" poster="/video/manifesto-filme.jpg" aria-label="Filme do manifesto: oito frentes soltas se fundem num caminho só e viram a Mind Sculptor">
           <source src="/video/manifesto-filme-cel.mp4" media="(max-width: 760px)" type="video/mp4"/>
           <source src="/video/manifesto-filme.mp4" type="video/mp4"/>
         </video>

@@ -385,3 +385,18 @@ h1{font-size:clamp(40px,min(5.6vw,10vh),96px)}
 .metal-txt{
   background:var(--metal-or);-webkit-background-clip:text;background-clip:text;
   filter:drop-shadow(0 -1px 0 rgba(70,18,0,.55)) drop-shadow(0 1px 0 rgba(255,255,255,.85)) drop-shadow(0 2px 5px rgba(0,0,0,.3))}
+/* frases das caixas: selo laranja metálico em alto-relevo (a ideia do grifo), letra escura com sombra */
+.metal-txt{
+  display:inline-block;margin-top:2px;padding:.22em .6em .26em;border-radius:10px;
+  background:linear-gradient(180deg,#ffc06a 0%,#ff9a33 28%,#ff7a1c 55%,#e85a12 80%,#c8410c 100%);
+  -webkit-background-clip:border-box;background-clip:border-box;
+  color:#1c0f06;-webkit-text-fill-color:#1c0f06;
+  text-shadow:0 1px 0 rgba(255,214,160,.7),0 -1px 0 rgba(90,30,0,.25);
+  box-shadow:inset 0 1px 0 rgba(255,240,215,.85),inset 0 -2px 0 rgba(140,40,0,.45),0 2px 0 rgba(120,35,0,.55),0 5px 10px rgba(0,0,0,.35);
+  filter:none}
+@media (max-width:760px){.metal-txt{padding:.18em .45em .22em;border-radius:8px}}
+/* manifesto nunca fica preto: a imagem do filme fica atrás e o vídeo só aparece quando está tocando */
+.frame-media{background:#0b0a09 url(/video/manifesto-filme.jpg) center/cover no-repeat;cursor:pointer}
+.frame-media video{opacity:0;transition:opacity .6s}
+.frame-media video.on{opacity:1}
+@media (max-width:760px){.frame-media{background-image:url(/video/manifesto-filme-cel.jpg)}}
