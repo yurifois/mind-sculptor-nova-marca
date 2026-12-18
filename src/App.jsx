@@ -58,9 +58,9 @@ function Hero() {
         <p className="lead">Mais de 10 anos de marketing e 30+ clientes atendidos, agora com uma agência inteira por trás.</p>
         <div className="hero-actions">
           <a className="pill big" href="#contato" data-tint data-chrome data-r="pill" data-intro data-delay=".2">Quero meu diagnóstico <Seta/></a>
-          <a className="play" href="#manifesto" aria-label="Ver o manifesto">
+          <a className="play" href="#manifesto" aria-label="Ver o manifesto" onClick={() => setTimeout(() => dispatchEvent(new Event("manifesto:play")), 700)}>
             <span className="play-ball" data-chrome data-r="pill" data-intro data-delay=".26"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M2 1 17 10 2 19Z" fill="#141414"/></svg></span>
-            <span><b>Ver o manifesto</b><small>00:08 · VÍDEO</small></span>
+            <span><b>Ver o manifesto</b><small>00:20 · FILME</small></span>
           </a>
         </div>
       </div>
@@ -130,13 +130,24 @@ function Processo() {
 }
 
 function Manifesto() {
+  // o filme do manifesto toca quando a seção aparece; "Ver o manifesto" recomeça do início
+  const ref = useRef(null)
+  useEffect(() => {
+    const v = ref.current; if (!v) return
+    const io = new IntersectionObserver(([e]) => { e.isIntersecting ? v.play().catch(() => {}) : v.pause() }, { threshold: .35 })
+    io.observe(v)
+    const again = () => { v.currentTime = 0; v.play().catch(() => {}) }
+    addEventListener('manifesto:play', again)
+    return () => { io.disconnect(); removeEventListener('manifesto:play', again) }
+  }, [])
   return <section className="sec manifesto" id="manifesto">
+    <h2 className="sr-only">Manifesto: não criamos peças soltas. Criamos caminhos.</h2>
     <div className="frame" data-chrome data-r="46" data-b="16">
-      <div className="frame-media"><img src="/art/gallery-system-v4.webp" alt="Escultura de uma cabeça de pedra com uma peça de quebra-cabeça laranja se encaixando" loading="lazy"/></div>
-      <div className="frame-copy">
-        <p className="label">✦ Manifesto</p>
-        <h2>Não criamos peças soltas.<br/><em>Criamos caminhos.</em></h2>
-        <p>Design, conteúdo, tecnologia e mídia trabalhando como uma coisa só, da primeira impressão até a próxima venda.</p>
+      <div className="frame-media">
+        <video ref={ref} muted loop playsInline preload="metadata" poster="/video/manifesto-filme.jpg" aria-label="Filme do manifesto: oito frentes soltas se fundem num caminho só e viram a Mind Sculptor">
+          <source src="/video/manifesto-filme-cel.mp4" media="(max-width: 760px)" type="video/mp4"/>
+          <source src="/video/manifesto-filme.mp4" type="video/mp4"/>
+        </video>
       </div>
     </div>
   </section>

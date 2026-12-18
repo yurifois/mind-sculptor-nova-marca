@@ -106,7 +106,7 @@ void main(){
   gl_FragColor=vec4(col*a,a+sh*(1.-a));
 }`
 
-export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, light = 0 } = {}) {
+export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, light = 0 , manual = false, extraK = null} = {}) {
   const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false })
   if (!gl) { document.documentElement.classList.add('no-gl'); document.documentElement.style.setProperty('--intro', 1); return () => {} }
 
@@ -152,9 +152,8 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
   const INTRO_END = 3.6
   const ease = x => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3))
 
-  const frame = now => {
-    raf = requestAnimationFrame(frame)
-    const t = (now - t0) / 1000
+  const frame = now => { raf = requestAnimationFrame(frame); draw((now - t0) / 1000) }
+  const draw = t => {
     intro.t = reduced ? 99 : t
     document.documentElement.style.setProperty('--intro', Math.min(1, Math.max(0, (t - 2.9) / .9)).toFixed(3))
     const y = window.scrollY; vel = vel * .85 + (y - lastY) * .15; lastY = y
@@ -201,7 +200,7 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
     }
     const introK = T < INTRO_END ? 26 + 110 * (1 - ease((T - 1.9) / 1.4)) : 0
     const swirl = swirlNow
-    const k = 14 + Math.min(Math.abs(vel) * 1.2, 70) + introK
+    const k = 14 + Math.min(Math.abs(vel) * 1.2, 70) + introK + (extraK ? extraK(t) : 0)
 
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
     gl.uniform2f(u.res, W, H); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.time, t); gl.uniform1f(u.k, k)
@@ -209,6 +208,7 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
     gl.uniform3f(u.mouse, mouse.x, mouse.y, mouse.r); gl.uniform1f(u.tint, Math.max(tint, 0)); gl.uniform1f(u.shadow, shadow); gl.uniform1f(u.light, light); gl.uniform1f(u.swirl, swirl)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
+  if (manual) return { draw, collect }
   raf = requestAnimationFrame(frame)
   return () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('pointermove', onMove); mo.disconnect() }
 }

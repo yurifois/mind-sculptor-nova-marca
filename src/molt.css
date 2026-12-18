@@ -181,7 +181,7 @@ h2 em{color:var(--em)}
 
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 
-@media (max-width:1100px){
+@media (max-width:860px){
   .hero-grid{grid-template-columns:1fr;gap:40px}
   .hero-index{flex-direction:row;flex-wrap:wrap;gap:14px 24px;justify-content:flex-start}
   .hero-index li{flex-direction:row-reverse}
@@ -233,3 +233,126 @@ html[data-fundo=cinema] body{background:#0e0c0a}
 /* o vídeo de fundo acende enquanto o metal forma a interface */
 .bg-cinema{opacity:calc(.18 + .82 * var(--intro,0))}
 @media (prefers-reduced-motion:reduce){.bg-cinema{opacity:1}}
+
+/* ============ cada seção cabe inteira na tela (computador e celular) ============ */
+.hero,.sec{min-height:100svh}
+.sec{padding:clamp(28px,6vh,76px) var(--pad);display:flex;flex-direction:column;justify-content:center}
+.sec-head{margin-bottom:clamp(22px,4.5vh,56px)}
+.sec h2{font-size:clamp(32px,min(4.4vw,8vh),72px)}
+
+/* frentes: a grade ocupa a altura que sobra, em 2 linhas */
+#frentes{height:100svh}
+#frentes .cards{flex:1;min-height:0;grid-template-rows:1fr 1fr}
+.card{min-height:0;padding:clamp(16px,2.6vh,28px) clamp(18px,1.8vw,28px)}
+.card h3{font-size:clamp(26px,min(3vw,5.2vh),48px);margin-top:clamp(10px,2.2vh,30px)}
+.card p{font-size:clamp(13px,1.8vh,15.5px);margin-top:clamp(8px,1.6vh,24px);padding-bottom:clamp(8px,1.4vh,18px)}
+.card-go{width:clamp(34px,4.6vh,44px);height:clamp(34px,4.6vh,44px);margin-top:clamp(6px,1.2vh,16px)}
+.sec-foot{margin-top:clamp(14px,3vh,44px)}
+
+/* manifesto: a moldura nunca passa da altura da tela */
+.manifesto{padding-top:clamp(28px,6vh,76px)}
+.frame{aspect-ratio:auto;height:min(calc(100svh - 2 * clamp(28px,6vh,76px)),calc((100vw - 2 * var(--pad)) / 1.95))}
+
+/* diferença e contato mais compactos */
+.diff{gap:clamp(8px,1.6vh,18px)}
+.com{padding:clamp(12px,2vh,20px) 40px}
+.contato .lead{margin-top:clamp(12px,2vh,22px)}
+.checks{margin-top:clamp(14px,2.6vh,30px);gap:clamp(6px,1.2vh,12px)}
+.form{gap:clamp(8px,1.3vh,14px);padding:clamp(18px,2.6vh,34px)}
+.form input,.form select,.form textarea{padding:clamp(9px,1.4vh,13px) 14px}
+.form .pill.big{height:clamp(52px,7vh,72px)}
+.contato h2{font-size:clamp(30px,min(3.8vw,7vh),64px)}
+#contato{display:grid;align-content:center}
+@media (max-width:1100px){
+  .top{grid-template-columns:1fr auto}.menu{display:none}
+  .hero-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  .hero-index{display:none}
+  #contato{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+  .disc-wrap{display:none}
+  .checks{font-size:14.5px}
+}
+@media (max-width:860px){
+  #contato{display:flex}
+  .hero-grid{grid-template-columns:1fr}
+  .core{max-width:none;height:clamp(220px,32svh,340px);aspect-ratio:auto}
+  #frentes .cards{grid-template-rows:repeat(4,1fr)}
+  .checks{display:none}
+  .dial{width:auto;height:58%;top:16%}
+  .hero-foot{display:none}
+}
+
+/* topo: em telas baixas, encolhe o card e o título pela altura */
+.core{max-width:min(500px,calc((100svh - 220px) / .92))}
+h1{font-size:clamp(40px,min(5.6vw,10vh),96px)}
+.hero-actions{margin-top:clamp(18px,3.5vh,34px)}
+.play-ball{width:clamp(60px,8.5vh,84px);height:clamp(60px,8.5vh,84px)}
+.pill.big{height:clamp(56px,7.6vh,72px)}
+.hero-grid{padding:clamp(14px,3vh,60px) 0 clamp(10px,2vh,20px)}
+
+@media (max-width:760px){
+  .hero{padding:18px 20px 22px;gap:0}
+  .hero-grid{gap:clamp(14px,2.4vh,24px);padding:clamp(14px,2.4vh,24px) 0 0}
+  h1{font-size:clamp(36px,10.4vw,46px)}
+  .label{margin-bottom:12px}
+  .lead{font-size:15px;margin-top:12px}
+  .hero-actions{gap:14px;margin-top:18px;flex-wrap:nowrap}
+  .hero-actions .pill.big{height:54px;padding:0 20px;font-size:15px}
+  .play-ball{width:54px;height:54px}
+  .play b{font-size:14px}.play small{display:none}
+  .hero-index,.hero-foot{display:none}
+  .core{min-height:0;height:clamp(200px,30svh,260px);border-radius:34px}
+  .core-in{padding:20px 22px 22px}
+  .dial{display:none}
+  .core-big{font-size:clamp(64px,19vw,86px)}
+  .core-label{margin-top:auto}
+  .core-stats{margin-top:12px;padding-top:10px}
+
+  /* 8 cards: carrossel de deslizar */
+  #frentes{height:100svh}
+  #frentes .cards{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:6px 20px 14px;flex:1;min-height:0;scrollbar-width:none}
+  #frentes .cards::-webkit-scrollbar{display:none}
+  .card{flex:0 0 78vw;scroll-snap-align:start;max-height:420px;align-self:center;height:100%}
+  .card h3{font-size:40px}
+  .sec{padding:clamp(22px,4vh,40px) 20px}
+  .sec-head{margin-bottom:18px}.sec-head .side{margin-top:10px;font-size:15px}
+  .sec h2{font-size:clamp(30px,8.6vw,38px)}
+  .sec-foot{font-size:13px;margin-top:12px}.sec-foot span{display:none}
+
+  .flow{gap:18px}
+  .flow .node{width:56px}.node b{font-size:20px}
+  .flow h3{margin-bottom:6px}.flow p{font-size:14.5px}
+
+  .frame{height:min(78svh,560px)}
+  .frame-copy{left:24px;right:24px;bottom:28px;max-width:none}
+  .frame-copy p:last-child{font-size:14.5px}
+
+  .diff li{gap:6px}
+  .sem{font-size:14px}.diff small{margin-bottom:4px;font-size:9.5px}
+  .com{font-size:15px;padding:12px 20px;border-radius:24px}
+
+  #contato{display:flex;gap:16px}
+  .contato h2{font-size:clamp(28px,8vw,34px)}
+  .contato .lead{font-size:14.5px;margin-top:10px}
+  .checks,.disc-wrap{display:none}
+  .form{padding:16px;gap:8px;border-radius:24px}
+  .form .row{grid-template-columns:1fr 1fr;gap:8px}
+  .form label{gap:4px}
+  .form label>span{font-size:9.5px}
+  .form input,.form select,.form textarea{padding:9px 11px;font-size:14px;border-radius:11px}
+  .form textarea{height:42px}
+  .form .consent{font-size:11.5px}
+  .form .pill.big{height:52px;margin-top:2px}
+  .form .status{font-size:11.5px}
+  .wa{width:52px;height:52px;right:14px;bottom:14px}
+}
+
+/* filme do manifesto */
+.frame-media video{width:100%;height:100%;object-fit:cover;display:block;background:#0b0a09}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:760px){.frame{height:min(80svh,640px)}}
+@media (max-width:760px) and (max-height:700px){
+  #contato{padding-top:16px;padding-bottom:16px;gap:12px}
+  .form{gap:6px;padding:14px}
+  .form textarea{height:36px}
+  .contato .lead{display:none}
+}
