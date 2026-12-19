@@ -36,6 +36,32 @@ vec4 field(vec2 p){
   return vec4(d,max(bw/ws,6.),rw/ws,tw/ws);
 }
 
+// laser: posição ao longo do contorno (em px, sentido horário a partir do canto de cima à esquerda)
+float perim(vec2 q, vec2 b){
+  float ex=abs(q.x)-b.x, ey=abs(q.y)-b.y;
+  if(ey>ex) return q.y<0. ? q.x+b.x : 2.*b.x+2.*b.y+(b.x-q.x);
+  return q.x>0. ? 2.*b.x+(q.y+b.y) : 4.*b.x+2.*b.y+(b.y-q.y);
+}
+// devolve: brilho do feixe no núcleo e no halo
+vec2 laser(vec2 p){
+  float best=1e5; vec2 o=vec2(0.);
+  for(int i=0;i<MAX;i++){
+    if(i>=uN) break;
+    vec4 R=uR[i]; vec4 P=uP[i];
+    float di=sdRB(p-R.xy,R.zw,min(P.x,min(R.z,R.w)));
+    if(abs(di)>26.) continue;
+    float L=4.*(R.z+R.w);
+    float head=mod(uTime*360.+float(i)*517.,L);
+    float ds=mod(head-perim(p-R.xy,R.zw),L);          // distância atrás da cabeça do feixe
+    float tl=min(170.,L*.22);
+    float tail=exp(-ds/tl)+exp(-(L-ds)/14.);          // peças pequenas: rastro proporcional, não acende o contorno inteiro          // rastro longo atrás, ponta curta na frente
+    float core=exp(-pow((di+1.2)/1.6,2.))*tail;          // linha fina bem na borda
+    float halo=exp(-abs(di+1.)/9.)*tail;                 // brilho espalhado em volta
+    o=max(o,vec2(core,halo));
+  }
+  return o;
+}
+
 float height(vec2 p){
   vec4 f=field(p);
   float s=clamp(-f.x/f.y,0.,1.);
@@ -74,7 +100,7 @@ vec3 env(vec3 R){
   cu=mix(cu,vec3(1.,.56,.16),smoothstep(.3,.7,v));
   cu=mix(cu,vec3(1.,.83,.55),smoothstep(.68,1.,v));
   cu=mix(cu,vec3(1.,.97,.9),smoothstep(1.,1.22,v));
-  c=mix(c,cu,bot);
+  c=mix(c,cu,bot*0.);   // brilho laranja de baixo desligado: agora quem colore a borda é o laser
   return c;
 }
 
@@ -84,7 +110,9 @@ void main(){
   float d=f.x;
   float a=smoothstep(.8,-.8,d);
   float sh=uShadow*(1.-smoothstep(0.,26.,d))*step(0.,d);   // sombra em volta
-  if(a<=0.){gl_FragColor=vec4(0.,0.,0.,sh);return;}
+  vec2 lz=laser(p)*(1.-uSwirl);   // sem laser durante a abertura
+  vec3 lzc=vec3(1.,.42,.08)*lz.y*.85+vec3(1.,.86,.62)*lz.x*1.3;   // halo laranja + núcleo quase branco
+  if(a<=0.){float g=clamp(lz.y*.85,0.,1.);gl_FragColor=vec4(vec3(1.,.42,.08)*g,max(sh,g));return;}
   float h=height(p), hx=height(p+vec2(1.,0.)), hy=height(p+vec2(0.,1.));
   vec3 n=normalize(vec3(-(hx-h),(hy-h),1.));
   vec3 V=normalize(vec3((p.x/uRes.x-.5)*.45,-(p.y/uRes.y-.5)*.45,-1.));
@@ -103,7 +131,8 @@ void main(){
   float sw=p.x*.011+2.8*sin(p.y*.013+t2*1.4)+1.6*sin(length(p-uRes*.5)*.022-t2*2.4)+t2*1.8;
   float marble=smoothstep(-.7,.9,sin(sw))*(.55+.45*smoothstep(.2,.9,L));   // veios suaves, mais fortes onde o metal brilha
   col=mix(col,g,max(max(uTint,f.w*(1.-.6*uSwirl)),uSwirl*marble*.9));
-  gl_FragColor=vec4(col*a,a+sh*(1.-a));
+  col+=lzc;
+  gl_FragColor=vec4(col*a+vec3(1.,.42,.08)*lz.y*.85*(1.-a),a+sh*(1.-a));
 }`
 
 export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, light = 0 , manual = false, extraK = null} = {}) {
