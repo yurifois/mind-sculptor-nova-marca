@@ -473,3 +473,6 @@ h1{font-size:clamp(40px,min(5.6vw,10vh),96px)}
 .frame::after{inset:13px;border-radius:33px;z-index:2}
 @media (max-width:760px){.core::after{inset:16px;border-radius:26px}.card::after{inset:14px;border-radius:24px}.com::after{inset:7px 9px}}
 @media (max-width:760px){.core-in{padding:28px 30px 32px}.core::after{inset:14px;border-radius:26px}}
+/* a linha laranja agora é desenhada pelo próprio metal, no fim exato da borda (data-line) */
+.core::after,.card::after,.com::after,.frame::after{content:none}
+@media (max-width:760px){.core-in{padding:38px 38px 40px}}

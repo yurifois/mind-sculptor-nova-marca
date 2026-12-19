@@ -14,6 +14,7 @@ uniform float uDpr, uTime, uK;
 uniform int uN;
 uniform vec4 uR[MAX];   // centro x,y + meia largura/altura (px css, y para baixo)
 uniform vec4 uP[MAX];   // raio do canto, largura do chanfro, ondulação, tinta laranja (0..1)
+uniform float uL[MAX];   // 1 = peça com a linha laranja na margem de dentro
 uniform vec3 uMouse;    // x, y, raio da gota do cursor
 uniform float uTint, uShadow, uLight, uSwirl;  // uSwirl: mármore prata/laranja da abertura  // uLight: 1 = ambiente claro (fundo creme/concreto)    // 0 = prata, 1 = laranja da marca
 
@@ -43,6 +44,17 @@ float perim(vec2 q, vec2 b){
   return q.x>0. ? 2.*b.x+(q.y+b.y) : 4.*b.x+2.*b.y+(b.y-q.y);
 }
 // devolve: brilho do feixe no núcleo e no halo
+float edgeLine(vec2 p){
+  float o=0.;
+  for(int i=0;i<MAX;i++){
+    if(i>=uN) break;
+    if(uL[i]<.5) continue;
+    vec4 R=uR[i]; vec4 P=uP[i];
+    float di=sdRB(p-R.xy,R.zw,min(P.x,min(R.z,R.w)));
+    o=max(o,exp(-pow((di+P.y)/.85,2.)));            // fim exato do chanfro: começo da face plana
+  }
+  return o;
+}
 vec2 laser(vec2 p){
   float best=1e5; vec2 o=vec2(0.);
   for(int i=0;i<MAX;i++){
@@ -132,6 +144,8 @@ void main(){
   float marble=smoothstep(-.7,.9,sin(sw))*(.55+.45*smoothstep(.2,.9,L));   // veios suaves, mais fortes onde o metal brilha
   col=mix(col,g,max(max(uTint,f.w*(1.-.6*uSwirl)),uSwirl*marble*.9));
   col+=lzc;
+  float el=edgeLine(p)*(1.-uSwirl);
+  col=mix(col,vec3(1.,.48,.11),el*.95)+vec3(1.,.42,.08)*el*.25;
   gl_FragColor=vec4(col*a+vec3(1.,.42,.08)*lz.y*.85*(1.-a),a+sh*(1.-a));
 }`
 
@@ -149,7 +163,7 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
   const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
   const U = n => gl.getUniformLocation(pr, n)
-  const u = { res: U('uRes'), dpr: U('uDpr'), time: U('uTime'), k: U('uK'), n: U('uN'), r: U('uR'), p: U('uP'), mouse: U('uMouse'), tint: U('uTint'), shadow: U('uShadow'), light: U('uLight'), swirl: U('uSwirl') }
+  const u = { res: U('uRes'), dpr: U('uDpr'), time: U('uTime'), k: U('uK'), n: U('uN'), r: U('uR'), p: U('uP'), mouse: U('uMouse'), tint: U('uTint'), shadow: U('uShadow'), light: U('uLight'), swirl: U('uSwirl'), l: U('uL') }
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
   let W = 0, H = 0, dpr = 1
@@ -183,7 +197,7 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
   const intro = { t: reduced ? 99 : 0 }
   const t0 = performance.now()
   let lastY = window.scrollY, vel = 0, raf = 0
-  const R = new Float32Array(MAX * 4), P = new Float32Array(MAX * 4)
+  const R = new Float32Array(MAX * 4), P = new Float32Array(MAX * 4), Lf = new Float32Array(MAX)
   const INTRO_END = 3.6
   const ease = x => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3))
 
@@ -201,7 +215,7 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
     // marmorizada que gira, e a poça se abre na interface (que esfria para prata)
     const T = intro.t
     if (T < INTRO_END) {
-      const add = (x, y, hw, hh, tw) => { if (n < MAX && hw > .5) { R.set([x, y, hw, hh], n * 4); P.set([999, Math.min(hw, hh), .5, tw], n * 4); n++ } }
+      const add = (x, y, hw, hh, tw) => { if (n < MAX && hw > .5) { R.set([x, y, hw, hh], n * 4); P.set([999, Math.min(hw, hh), .5, tw], n * 4); Lf[n] = 0; n++ } }
       const drops = [[-W * .2, 0, 26, 0], [W * .16, .22, 22, 1], [-W * .05, .42, 17, 1], [W * .07, .58, 15, 0], [W * .24, .74, 12, 1]]
       for (const [dx, d0, r0, tw] of drops) {
         const f = ease((T - d0) / .85)
@@ -229,7 +243,7 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
       if (isIntro && e < 1) { x = cx + (x - cx) * e; yy = cy + (yy - cy) * e; hw = Math.max(hw, 4); hh = Math.max(hh, 4) }
       const r = el.dataset.r === 'pill' ? 999 : parseFloat(el.dataset.r || 28)
       const bev = parseFloat(el.dataset.b || Math.min(22, b.height / 2, b.width / 2))
-      R.set([x, yy, hw, hh], n * 4)
+      R.set([x, yy, hw, hh], n * 4); Lf[n] = el.hasAttribute('data-line') ? 1 : 0
       P.set([r * Math.max(e, .4), bev * Math.max(e, .3), parseFloat(el.dataset.rip || 0) + (el.matches(':hover') || (mouse.down && mouse.tx > b.left && mouse.tx < b.right && mouse.ty > b.top && mouse.ty < b.bottom) ? 1.6 : 0) + swirlNow * 2.2, tint < 0 ? 0 : (el.hasAttribute('data-tint') ? 1 : 0)], n * 4)
       n++
     }
@@ -239,7 +253,7 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
 
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
     gl.uniform2f(u.res, W, H); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.time, t); gl.uniform1f(u.k, k)
-    gl.uniform1i(u.n, n); gl.uniform4fv(u.r, R); gl.uniform4fv(u.p, P)
+    gl.uniform1i(u.n, n); gl.uniform4fv(u.r, R); gl.uniform4fv(u.p, P); gl.uniform1fv(u.l, Lf)
     gl.uniform3f(u.mouse, mouse.x, mouse.y, mouse.r); gl.uniform1f(u.tint, Math.max(tint, 0)); gl.uniform1f(u.shadow, shadow); gl.uniform1f(u.light, light); gl.uniform1f(u.swirl, swirl)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }

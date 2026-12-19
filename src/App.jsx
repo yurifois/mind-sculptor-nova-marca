@@ -71,7 +71,7 @@ function Hero() {
         </li>)}
       </ol>
 
-      <div className="core" data-chrome data-r="58" data-b="26" data-rip="1" data-intro data-delay=".08">
+      <div className="core" data-chrome data-line data-r="58" data-b="26" data-rip="1" data-intro data-delay=".08">
         <div className="core-in reveal-intro">
           <div className="core-head"><b>MIND SCULPTOR</b><span>NÚCLEO</span><em className="tag">● BRASÍLIA · DF</em></div>
           <div className="dial" aria-hidden="true">
@@ -101,7 +101,7 @@ function Frentes() {
       <p className="side">A mesma estratégia, fundida na forma que cada frente pede.</p>
     </div>
     <div className="cards">
-      {frentes.map(([tag, nome, linha], i) => <article className="card" key={nome} data-chrome data-r="44" data-b="20" data-rip=".6" data-delay={(i % 4) * .12}>
+      {frentes.map(([tag, nome, linha], i) => <article className="card" key={nome} data-chrome data-line data-r="44" data-b="20" data-rip=".6" data-delay={(i % 4) * .12}>
         <div className="card-top"><span>0{i + 1}</span><em className="tag">● {tag}</em></div>
         <h3>{nome}</h3>
         <p>{linha}</p>
@@ -144,7 +144,7 @@ function Manifesto() {
   }, [])
   return <section className="sec manifesto" id="encaixe">
     <h2 className="sr-only">O encaixe: toda marca é um quebra-cabeça. Cada peça no lugar certo. Escultura de marca.</h2>
-    <div className="frame" data-chrome data-r="46" data-b="16">
+    <div className="frame" data-chrome data-line data-r="46" data-b="16">
       <div className="frame-media" onClick={() => { const v = ref.current; v && (v.paused ? v.play().catch(() => {}) : v.pause()) }}>
         <video ref={ref} muted loop playsInline autoPlay preload="auto" poster="/video/encaixe-etapas.jpg" aria-label="Filme: as peças de quebra-cabeça do logo chegam em metal prata, encaixam no lugar certo e ganham as cores da Mind Sculptor">
           <source src="/video/encaixe-etapas-cel.mp4" media="(max-width: 760px)" type="video/mp4"/>
@@ -164,7 +164,7 @@ function Diferenca() {
     <ul className="diff">
       {diferencas.map(([sem, com], i) => <li key={sem}>
         <span className="sem"><small>SEM SISTEMA</small><s>{sem}</s></span>
-        <span className="com" data-chrome data-r="pill" data-b="13" data-delay={i * .1}><small>COM A MIND SCULPTOR</small><b className="metal-txt">{com}</b></span>
+        <span className="com" data-chrome data-line data-r="pill" data-b="13" data-delay={i * .1}><small>COM A MIND SCULPTOR</small><b className="metal-txt">{com}</b></span>
       </li>)}
     </ul>
   </section>
