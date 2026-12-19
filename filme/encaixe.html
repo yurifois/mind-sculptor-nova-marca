@@ -6,7 +6,9 @@
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#0b0a09}
   body{font-family:'Geist Variable',system-ui,sans-serif;color:#f4efe8}
-  .bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.38) saturate(.85)}
+  .bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.62) saturate(.95)}
+  /* no formato deitado o logo fica à direita: o foco de luz vai junto, embaixo dele */
+  @media (orientation:landscape){.bg{transform:translateX(14%) scale(1.3)}}
   .shade{position:fixed;inset:0;background:radial-gradient(110% 90% at 60% 45%,transparent 25%,rgba(8,7,6,.75) 100%)}
   canvas{position:fixed;inset:0;width:100%;height:100%}
   .cap{position:fixed;z-index:3}
@@ -17,7 +19,7 @@
 </style>
 </head>
 <body>
-<video class="bg" muted playsinline preload="auto" src="/video/manifesto-fundo.mp4"></video>
+<video class="bg" muted playsinline preload="auto" src="/video/fundo-estudio.mp4"></video>
 <div class="shade"></div>
 <canvas id="c"></canvas>
 <div class="cap" id="cap"></div>

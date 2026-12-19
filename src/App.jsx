@@ -146,9 +146,9 @@ function Manifesto() {
     <h2 className="sr-only">O encaixe: toda marca é um quebra-cabeça. Cada peça no lugar certo. Escultura de marca.</h2>
     <div className="frame" data-chrome data-line data-r="46" data-b="16">
       <div className="frame-media" onClick={() => { const v = ref.current; v && (v.paused ? v.play().catch(() => {}) : v.pause()) }}>
-        <video ref={ref} muted loop playsInline autoPlay preload="auto" poster="/video/encaixe-etapas.jpg" aria-label="Filme: as peças de quebra-cabeça do logo chegam em metal prata, encaixam no lugar certo e ganham as cores da Mind Sculptor">
-          <source src="/video/encaixe-etapas-cel.mp4" media="(max-width: 760px)" type="video/mp4"/>
-          <source src="/video/encaixe-etapas.mp4" type="video/mp4"/>
+        <video ref={ref} muted loop playsInline autoPlay preload="auto" poster="/video/encaixe-luz.jpg" aria-label="Filme: as peças de quebra-cabeça do logo chegam em metal prata, encaixam no lugar certo e ganham as cores da Mind Sculptor">
+          <source src="/video/encaixe-luz-cel.mp4" media="(max-width: 760px)" type="video/mp4"/>
+          <source src="/video/encaixe-luz.mp4" type="video/mp4"/>
         </video>
       </div>
     </div>
@@ -246,9 +246,9 @@ export default function App() {
   }, [])
   return <>
     {fundo === 'cinema' && <div className="bg-cinema" aria-hidden="true">
-      <video autoPlay muted loop playsInline poster="/art/gallery-conversion-v4.webp">
-        <source src="/video/manifesto-fundo-cel.mp4" media="(max-width: 760px)" type="video/mp4"/>
-        <source src="/video/manifesto-fundo.mp4" type="video/mp4"/>
+      <video autoPlay muted loop playsInline poster="/video/fundo-corredor.jpg">
+        <source src="/video/fundo-corredor-cel.mp4" media="(max-width: 760px)" type="video/mp4"/>
+        <source src="/video/fundo-corredor.mp4" type="video/mp4"/>
       </video>
     </div>}
     <canvas ref={canvas} className="chrome" aria-hidden="true"/>

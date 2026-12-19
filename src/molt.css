@@ -396,10 +396,10 @@ h1{font-size:clamp(40px,min(5.6vw,10vh),96px)}
   filter:none}
 @media (max-width:760px){.metal-txt{padding:.18em .45em .22em;border-radius:8px}}
 /* manifesto nunca fica preto: a imagem do filme fica atrás e o vídeo só aparece quando está tocando */
-.frame-media{background:#0b0a09 url(/video/encaixe-etapas.jpg) center/cover no-repeat;cursor:pointer}
+.frame-media{background:#0b0a09 url(/video/encaixe-luz.jpg) center/cover no-repeat;cursor:pointer}
 .frame-media video{opacity:0;transition:opacity .6s}
 .frame-media video.on{opacity:1}
-@media (max-width:760px){.frame-media{background-image:url(/video/encaixe-etapas-cel.jpg)}}
+@media (max-width:760px){.frame-media{background-image:url(/video/encaixe-luz-cel.jpg)}}
 
 /* ===== celular: ajustes vistos no aparelho ===== */
 @media (max-width:760px){
@@ -476,3 +476,5 @@ h1{font-size:clamp(40px,min(5.6vw,10vh),96px)}
 /* a linha laranja agora é desenhada pelo próprio metal, no fim exato da borda (data-line) */
 .core::after,.card::after,.com::after,.frame::after{content:none}
 @media (max-width:760px){.core-in{padding:38px 38px 40px}}
+/* fundo novo (corredor escuro do Veo): já vem escuro, então clareia menos */
+.bg-cinema video{filter:brightness(.85) saturate(1.05) contrast(1.05)}
