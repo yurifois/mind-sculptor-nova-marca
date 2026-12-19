@@ -478,3 +478,7 @@ h1{font-size:clamp(40px,min(5.6vw,10vh),96px)}
 @media (max-width:760px){.core-in{padding:38px 38px 40px}}
 /* fundo novo (corredor escuro do Veo): já vem escuro, então clareia menos */
 .bg-cinema video{filter:brightness(.85) saturate(1.05) contrast(1.05)}
+/* passagem entre seções: o texto acompanha o metal (--m vem do chrome.js) */
+section > *{opacity:var(--m,1)}
+.hero > .reveal-intro{opacity:calc(var(--intro,0) * var(--m,1))}
+@media (prefers-reduced-motion:reduce){section > *{opacity:1}}

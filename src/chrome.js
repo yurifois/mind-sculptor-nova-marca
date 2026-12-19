@@ -48,10 +48,10 @@ float edgeLine(vec2 p){
   float o=0.;
   for(int i=0;i<MAX;i++){
     if(i>=uN) break;
-    if(uL[i]<.5) continue;
+    if(uL[i]<.01) continue;
     vec4 R=uR[i]; vec4 P=uP[i];
     float di=sdRB(p-R.xy,R.zw,min(P.x,min(R.z,R.w)));
-    o=max(o,exp(-pow((di+P.y)/.85,2.)));            // fim exato do chanfro: começo da face plana
+    o=max(o,uL[i]*exp(-pow((di+P.y)/.85,2.)));            // fim exato do chanfro: começo da face plana
   }
   return o;
 }
@@ -190,7 +190,8 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
   // estado de entrada de cada peça (aparece como gota que cresce)
   const state = new WeakMap()
   let els = []
-  const collect = () => { els = [...document.querySelectorAll('[data-chrome]')] }
+  let secs = []
+  const collect = () => { els = [...document.querySelectorAll('[data-chrome]')]; secs = [...document.querySelectorAll('section')] }
   collect(); const mo = new MutationObserver(collect); mo.observe(document.body, { childList: true, subtree: true })
 
   // abertura: duas gotas caem, viram poça e a poça vira a interface
@@ -200,6 +201,7 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
   const R = new Float32Array(MAX * 4), P = new Float32Array(MAX * 4), Lf = new Float32Array(MAX)
   const INTRO_END = 3.6
   const ease = x => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3))
+  const sstep = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x))
 
   const frame = now => { raf = requestAnimationFrame(frame); draw((now - t0) / 1000) }
   const draw = t => {
@@ -227,29 +229,72 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
       const wob = Math.sin(T * 7) * 6 * pud
       add(cx, cy, 120 * pud + wob, 84 * pud - wob, .5)
     }
+    // passagem entre seções: a seção que sai se fecha numa bolha que desce;
+    // a bolha estoura e dá forma à seção seguinte (ligado à rolagem, volta ao contrário)
+    const secInfo = new Map()
+    let trans = 0   // quanto da tela está em passagem (funde mais o metal)
+    for (let i = 0; i < secs.length; i++) {
+      const sc = secs[i], top = sc.getBoundingClientRect().top
+      const nx = secs[i + 1] ? secs[i + 1].getBoundingClientRect().top : 1e9
+      const o = (i === 0 || reduced) ? 1 : sstep((H * .45 - top) / (H * .33))
+      const c = (!secs[i + 1] || reduced) ? 0 : sstep((H * .78 - nx) / (H * .33))
+      const e = Math.min(o, 1 - c)
+      if (e > 0 && e < 1) trans = Math.max(trans, Math.sin(Math.PI * Math.min(e, 1)))
+      secInfo.set(sc, { e, py: c > 0 ? H * (.42 + .3 * c) : H * .72, idx: i, m: 0, j: 0 })
+      const tv = Math.round(sstep((e - .55) / .45) * 1000) / 1000
+      if (sc._m !== tv) { sc._m = tv; sc.style.setProperty('--m', tv) }
+    }
+    const blobR = Math.min(52, W * .1)
+    for (const el of els) { const s0 = state.get(el); if (s0 && s0.sec) { const q = secInfo.get(s0.sec); if (q) q.m++ } }
+    // cada seção junta o metal num formato próprio (nunca o mesmo da abertura nem das outras)
+    const hash = v => { const x = Math.sin(v * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
+    const form = (idx, j, m, tt) => {
+      const u = m > 1 ? j / (m - 1) : .5, a = u * Math.PI * 2, hz = hash(idx * 31 + j), S = blobR
+      switch (idx % 5) {
+        case 1: return [(u - .5) * S * 5.2, Math.sin(u * 7 + tt * 2.2) * S * .75, .65 + hz * .6]            // fita ondulada que escorre
+        case 2: return [Math.cos(a + tt * .9) * S * 1.7, Math.sin(a + tt * .9) * S * 1.05, .55 + hz * .55]   // anel que gira
+        case 3: return [Math.sin(u * 9 + tt * 1.6) * S * .55, (u - .35) * S * 4.4, 1.15 - u * .6 + hz * .2] // gota longa que pinga
+        case 4: return [(u - .5) * S * 4, (u - .5) * S * -2.6 + Math.sin(u * 11 + tt * 2) * S * .4, .55 + hz * .7] // jorro em diagonal
+        default: return [(hz - .5) * S * 2.6, (hash(idx * 17 + j * 3) - .5) * S * 2, .6 + hz * .7]           // nuvem de respingos
+      }
+    }
     for (const el of els) {
       if (n >= MAX) break
       const b = el.getBoundingClientRect()
-      if (b.bottom < -80 || b.top > H + 80 || b.width < 1) continue
       let s = state.get(el)
-      if (!s) { s = { a: 0, delay: parseFloat(el.dataset.delay || 0) }; state.set(el, s) }
+      if (!s) { s = { a: 0, delay: parseFloat(el.dataset.delay || 0), sec: el.closest('section') }; state.set(el, s) }
+      const si = s.sec ? secInfo.get(s.sec) : null
+      const me = si ? si.e : 1
+      if (me <= 0 || b.width < 1) continue
+      if (me > .999 && (b.bottom < -80 || b.top > H + 80)) continue
       const isIntro = el.hasAttribute('data-intro')
       let e
       if (isIntro) e = ease((intro.t - 1.85 - s.delay) / 1.25)
-      else { if (b.top < H * .92) s.a = Math.min(1 + s.delay, s.a + 1 / 26); e = reduced ? 1 : ease(s.a - s.delay) }
+      else e = 1
       if (e <= 0) continue
       let x = b.left + b.width / 2, yy = b.top + b.height / 2
       let hw = b.width / 2 * e, hh = b.height / 2 * e
       if (isIntro && e < 1) { x = cx + (x - cx) * e; yy = cy + (yy - cy) * e; hw = Math.max(hw, 4); hh = Math.max(hh, 4) }
-      const r = el.dataset.r === 'pill' ? 999 : parseFloat(el.dataset.r || 28)
-      const bev = parseFloat(el.dataset.b || Math.min(22, b.height / 2, b.width / 2))
-      R.set([x, yy, hw, hh], n * 4); Lf[n] = el.hasAttribute('data-line') ? 1 : 0
-      P.set([r * Math.max(e, .4), bev * Math.max(e, .3), parseFloat(el.dataset.rip || 0) + (el.matches(':hover') || (mouse.down && mouse.tx > b.left && mouse.tx < b.right && mouse.ty > b.top && mouse.ty < b.bottom) ? 1.6 : 0) + swirlNow * 2.2, tint < 0 ? 0 : (el.hasAttribute('data-tint') ? 1 : 0)], n * 4)
+      let r = el.dataset.r === 'pill' ? 999 : parseFloat(el.dataset.r || 28)
+      let bev = parseFloat(el.dataset.b || Math.min(22, b.height / 2, b.width / 2))
+      let ripX = 0
+      if (me < 1) {   // vira massa líquida irregular; cada peça se solta no seu tempo
+        const j = si.j++, d = hash(si.idx * 7 + j * 13) * .4
+        const k = ease((me - d) / (1 - d)), wob = Math.sin(t * 6.5 + j * 1.7) * 7 * (1 - k)
+        const [fx, fy, fs] = form(si.idx, j, si.m, t), br = blobR * fs
+        const gx = W / 2 + fx, gy = si.py + fy
+        x = gx + (x - gx) * k; yy = gy + (yy - gy) * k
+        hw = br + wob + (hw - br) * k; hh = br - wob + (hh - br) * k
+        r = r + (999 - r) * (1 - k) * (1 - k); bev = Math.min(hw, hh) + (bev - Math.min(hw, hh)) * k
+        ripX = (1 - k) * 2.6
+      }
+      R.set([x, yy, hw, hh], n * 4); Lf[n] = el.hasAttribute('data-line') ? me * me : 0
+      P.set([r * Math.max(e, .4), bev * Math.max(e, .3), ripX + parseFloat(el.dataset.rip || 0) + (el.matches(':hover') || (mouse.down && mouse.tx > b.left && mouse.tx < b.right && mouse.ty > b.top && mouse.ty < b.bottom) ? 1.6 : 0) + swirlNow * 2.2, tint < 0 ? 0 : (el.hasAttribute('data-tint') ? 1 : 0)], n * 4)
       n++
     }
     const introK = T < INTRO_END ? 26 + 110 * (1 - ease((T - 1.9) / 1.4)) : 0
-    const swirl = swirlNow
-    const k = 14 + Math.min(Math.abs(vel) * 1.2, 70) + introK + (extraK ? extraK(t) : 0)
+    const swirl = Math.max(swirlNow, trans * .55)
+    const k = 14 + Math.min(Math.abs(vel) * 1.2, 70) + introK + trans * 70 + (extraK ? extraK(t) : 0)
 
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
     gl.uniform2f(u.res, W, H); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.time, t); gl.uniform1f(u.k, k)
