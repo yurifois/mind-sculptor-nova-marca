@@ -48,7 +48,7 @@ function Hero() {
       <nav className="menu" data-chrome data-r="pill" data-intro data-delay=".05" aria-label="Seções">
         <a href="#frentes">Frentes</a><a href="#processo">Processo</a><a href="#encaixe">Encaixe</a><a href="#diferenca">Diferença</a><a href="#contato">Contato</a>
       </nav>
-      <a className="pill top-cta" href="#contato" data-tint data-chrome data-r="pill" data-intro data-delay=".12">Diagnóstico gratuito <Seta/></a>
+      <a className="pill top-cta" href="#contato" data-orange data-chrome data-r="pill" data-intro data-delay=".12">Diagnóstico gratuito <Seta/></a>
     </header>
 
     <div className="hero-grid">
@@ -233,11 +233,12 @@ export default function App() {
     let lenis, raf
     if (!reduced) {
       lenis = new Lenis({ lerp: .11 })
+      window.__lenis = lenis
       const loop = t => { lenis.raf(t); raf = requestAnimationFrame(loop) }
       raf = requestAnimationFrame(loop)
       document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
         const id = a.getAttribute('href'); if (id.length < 2) return
-        e.preventDefault(); lenis.scrollTo(id === '#topo' ? 0 : id, { offset: -20 })
+        e.preventDefault(); if (!(window.__goSection && window.__goSection(id))) lenis.scrollTo(id === '#topo' ? 0 : id, { offset: -20 })
       }))
     }
     const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .15 })

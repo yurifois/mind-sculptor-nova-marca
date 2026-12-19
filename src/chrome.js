@@ -43,35 +43,31 @@ float perim(vec2 q, vec2 b){
   if(ey>ex) return q.y<0. ? q.x+b.x : 2.*b.x+2.*b.y+(b.x-q.x);
   return q.x>0. ? 2.*b.x+(q.y+b.y) : 4.*b.x+2.*b.y+(b.y-q.y);
 }
-// devolve: brilho do feixe no núcleo e no halo
-float edgeLine(vec2 p){
-  float o=0.;
-  for(int i=0;i<MAX;i++){
-    if(i>=uN) break;
-    if(uL[i]<.01) continue;
-    vec4 R=uR[i]; vec4 P=uP[i];
-    float di=sdRB(p-R.xy,R.zw,min(P.x,min(R.z,R.w)));
-    o=max(o,uL[i]*exp(-pow((di+P.y)/.85,2.)));            // fim exato do chanfro: começo da face plana
-  }
-  return o;
-}
-vec2 laser(vec2 p){
-  float best=1e5; vec2 o=vec2(0.);
+// laser e linha laranja seguem o contorno do metal JÁ FUNDIDO (dU), então se fundem como líquido
+// quando duas peças, a gota do mouse ou a do WhatsApp se encostam.
+// devolve: núcleo do laser, halo do laser, quanto é laser prata (peça laranja), intensidade da linha interna
+vec4 extras(vec2 p, float dU){
+  float dmin=1e5, tw=0., ts=0., sw=0., lw=0., ws=0.;
   for(int i=0;i<MAX;i++){
     if(i>=uN) break;
     vec4 R=uR[i]; vec4 P=uP[i];
     float di=sdRB(p-R.xy,R.zw,min(P.x,min(R.z,R.w)));
-    if(abs(di)>26.) continue;
+    dmin=min(dmin,di);
     float L=4.*(R.z+R.w);
-    float head=mod(uTime*95.+float(i)*517.,L);   // devagar: não disputa atenção com a leitura
-    float ds=mod(head-perim(p-R.xy,R.zw),L);          // distância atrás da cabeça do feixe
+    float head=mod(uTime*95.+float(i)*517.,L);          // devagar: não disputa atenção com a leitura
+    float ds=mod(head-perim(p-R.xy,R.zw),L);             // distância atrás da cabeça do feixe
     float tl=min(170.,L*.22);
-    float tail=exp(-ds/tl)+exp(-(L-ds)/14.);          // peças pequenas: rastro proporcional, não acende o contorno inteiro          // rastro longo atrás, ponta curta na frente
-    float core=exp(-pow((di+1.2)/1.6,2.))*tail;          // linha fina bem na borda
-    float halo=exp(-abs(di+1.)/9.)*tail;                 // brilho espalhado em volta
-    o=max(o,vec2(core,halo));
+    float tail=exp(-ds/tl)+exp(-(L-ds)/14.);             // rastro proporcional ao tamanho da peça
+    float w=exp(-max(di,-4.)/10.);                       // quem está mais perto manda no trecho
+    tw+=w*tail; sw+=w*step(.5,P.w); ws+=w;
+    float wl=1./(1.+max(di,0.)*max(di,0.)*.004); lw+=wl*uL[i]; ts+=wl;
   }
-  return o;
+  ws=max(ws,1e-4);
+  float tail=tw/ws;
+  float near=exp(-max(dmin-dU-2.,0.)/34.);               // longe de qualquer peça (gota sozinha) não acende
+  float core=exp(-pow((dU+1.2)/1.6,2.))*tail*near;
+  float halo=exp(-abs(dU+1.)/9.)*tail*near;
+  return vec4(core,halo,sw/ws,lw/max(ts,1e-4));
 }
 
 float height(vec2 p){
@@ -122,9 +118,11 @@ void main(){
   float d=f.x;
   float a=smoothstep(.8,-.8,d);
   float sh=uShadow*(1.-smoothstep(0.,26.,d))*step(0.,d);   // sombra em volta
-  vec2 lz=laser(p)*(1.-uSwirl);   // sem laser durante a abertura
-  vec3 lzc=vec3(1.,.42,.08)*lz.y*.85+vec3(1.,.86,.62)*lz.x*1.3;   // halo laranja + núcleo quase branco
-  if(a<=0.){float g=clamp(lz.y*.85,0.,1.);gl_FragColor=vec4(vec3(1.,.42,.08)*g,max(sh,g));return;}
+  vec4 ex=extras(p,d);
+  vec2 lz=ex.xy*(1.-uSwirl);   // sem laser durante a abertura
+  vec3 hc=mix(vec3(1.,.42,.08),vec3(.82,.86,.92),ex.z);           // peça laranja: laser prata
+  vec3 lzc=hc*lz.y*.85+mix(vec3(1.,.86,.62),vec3(1.),ex.z)*lz.x*1.3;   // halo + núcleo quase branco
+  if(a<=0.){float g=clamp(lz.y*.85,0.,1.);gl_FragColor=vec4(hc*g,max(sh,g));return;}
   float h=height(p), hx=height(p+vec2(1.,0.)), hy=height(p+vec2(0.,1.));
   vec3 n=normalize(vec3(-(hx-h),(hy-h),1.));
   vec3 V=normalize(vec3((p.x/uRes.x-.5)*.45,-(p.y/uRes.y-.5)*.45,-1.));
@@ -144,9 +142,9 @@ void main(){
   float marble=smoothstep(-.7,.9,sin(sw))*(.55+.45*smoothstep(.2,.9,L));   // veios suaves, mais fortes onde o metal brilha
   col=mix(col,g,max(max(uTint,f.w*(1.-.6*uSwirl)),uSwirl*marble*.9));
   col+=lzc;
-  float el=edgeLine(p)*(1.-uSwirl);
+  float el=ex.w*exp(-pow((d+f.y)/.85,2.))*(1.-uSwirl);   // margem de dentro do metal fundido
   col=mix(col,vec3(1.,.48,.11),el*.95)+vec3(1.,.42,.08)*el*.25;
-  gl_FragColor=vec4(col*a+vec3(1.,.42,.08)*lz.y*.85*(1.-a),a+sh*(1.-a));
+  gl_FragColor=vec4(col*a+hc*lz.y*.85*(1.-a),a+sh*(1.-a));
 }`
 
 export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, light = 0 , manual = false, extraK = null} = {}) {
@@ -200,6 +198,18 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
   let lastY = window.scrollY, vel = 0, raf = 0
   const R = new Float32Array(MAX * 4), P = new Float32Array(MAX * 4), Lf = new Float32Array(MAX)
   const INTRO_END = 3.6
+  let cur = -1, tr = null, quietUntil = 0, goReq = -1, prevY = window.scrollY
+  const inOut = x => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
+  const startSec = (to, toTop, t) => {
+    const sc = secs[to], top = sc.getBoundingClientRect().top + window.scrollY
+    const target = toTop ? top : Math.max(top, top + sc.offsetHeight - window.innerHeight)
+    tr = { from: cur, to, t0: t }; document.documentElement.classList.add('sec-lock')
+    window.__lenis.scrollTo(target, { duration: 1, lock: true, force: true, easing: inOut })
+  }
+  window.__goSection = id => { const el = id === '#topo' ? secs[0] : document.querySelector(id); const sc = el && el.closest('section'); const i = secs.indexOf(sc); if (i >= 0) goReq = i; return i >= 0 }
+  // a gota do mouse vira uma caixa de metal atrás do texto que está embaixo dela
+  const TXT = 'h1,h2,h3,p,li,blockquote', SKIP = '[data-chrome],form,.hero-index,.foot,.hero-foot,.top'
+  const hb = { el: null, x: 0, y: 0, hw: 8, hh: 8, a: 0 }, rg = document.createRange()
   const ease = x => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3))
   const sstep = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x))
 
@@ -208,7 +218,21 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
     intro.t = reduced ? 99 : t
     document.documentElement.style.setProperty('--intro', Math.min(1, Math.max(0, (t - 2.9) / .9)).toFixed(3))
     const y = window.scrollY; vel = vel * .85 + (y - lastY) * .15; lastY = y
-    const fk = mouse.finger ? 1 : .22; mouse.x += (mouse.tx - mouse.x) * fk; mouse.y += (mouse.ty - mouse.y) * fk; mouse.r += (mouse.tr - mouse.r) * .12
+    let hov = null
+    if (!touch && !reduced && mouse.tr > 0 && !tr) {
+      const el = document.elementFromPoint(mouse.tx, mouse.ty)
+      const tx = el && el.closest ? el.closest(TXT) : null
+      if (tx && !tx.closest(SKIP) && tx.textContent.trim()) { const sc = tx.closest('section'); if (!sc || sc._m === undefined || sc._m > .9) hov = tx }
+    }
+    if (hov !== hb.el) { hb.el && hb.el.classList.remove('on-metal'); hov && hov.classList.add('on-metal'); hb.el = hov }
+    const fk = mouse.finger ? 1 : .22; mouse.x += (mouse.tx - mouse.x) * fk; mouse.y += (mouse.ty - mouse.y) * fk; mouse.r += ((hov ? 0 : mouse.tr) - mouse.r) * .12
+    {
+      let bx = mouse.x, by = mouse.y, bw = 8, bh = 8
+      if (hov) { rg.selectNodeContents(hov); const r = rg.getBoundingClientRect(); bx = r.left + r.width / 2; by = r.top + r.height / 2; bw = r.width / 2 + 24; bh = r.height / 2 + 18 }
+      if (hb.a < .02 && !hov) { hb.x = mouse.x; hb.y = mouse.y; hb.hw = hb.hh = 8 }
+      const kk = .17
+      hb.x += (bx - hb.x) * kk; hb.y += (by - hb.y) * kk; hb.hw += (bw - hb.hw) * kk; hb.hh += (bh - hb.hh) * kk; hb.a += ((hov ? 1 : 0) - hb.a) * .14
+    }
 
     let n = 0
     const swirlNow = reduced ? 0 : 1 - ease((intro.t - 2.5) / 1.3)
@@ -231,17 +255,34 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
     }
     // passagem entre seções: a seção que sai se fecha numa bolha que desce;
     // a bolha estoura e dá forma à seção seguinte (ligado à rolagem, volta ao contrário)
+    // passagem entre seções (1 s): rolou para a próxima, o metal da seção atual se junta numa massa
+    // líquida, a página vai sozinha para a seção seguinte e a massa se separa formando as caixas e os textos
     const secInfo = new Map()
     let trans = 0   // quanto da tela está em passagem (funde mais o metal)
+    const lenis = window.__lenis, live = !reduced && lenis && secs.length
+    if (live) {
+      if (cur < 0) { cur = 0; secs.forEach((sc, i) => { if (sc.getBoundingClientRect().top <= H * .5) cur = i }) }
+      const dy = y - prevY; prevY = y
+      if (tr && t - tr.t0 >= 1.05) { cur = tr.to; tr = null; quietUntil = t + .3; document.documentElement.classList.remove('sec-lock') }
+      if (!tr && t > INTRO_END) {
+        const nb = secs[cur + 1], cb = secs[cur]
+        if (goReq >= 0) { if (goReq !== cur) startSec(goReq, true, t); goReq = -1 }
+        else if (t > quietUntil && dy > .5 && nb && nb.getBoundingClientRect().top < H * .8) startSec(cur + 1, true, t)
+        else if (t > quietUntil && dy < -.5 && cur > 0 && cb.getBoundingClientRect().top > H * .2) startSec(cur - 1, false, t)
+      }
+    }
+    const pr = tr ? Math.min(1, (t - tr.t0) / 1) : 0
+    if (tr) trans = Math.sin(Math.PI * pr)
     for (let i = 0; i < secs.length; i++) {
-      const sc = secs[i], top = sc.getBoundingClientRect().top
-      const nx = secs[i + 1] ? secs[i + 1].getBoundingClientRect().top : 1e9
-      const o = (i === 0 || reduced) ? 1 : sstep((H * .45 - top) / (H * .33))
-      const c = (!secs[i + 1] || reduced) ? 0 : sstep((H * .78 - nx) / (H * .33))
-      const e = Math.min(o, 1 - c)
-      if (e > 0 && e < 1) trans = Math.max(trans, Math.sin(Math.PI * Math.min(e, 1)))
-      secInfo.set(sc, { e, py: c > 0 ? H * (.42 + .3 * c) : H * .72, idx: i, m: 0, j: 0 })
-      const tv = Math.round(sstep((e - .55) / .45) * 1000) / 1000
+      const sc = secs[i]
+      let e, mm
+      if (!live) e = mm = 1
+      else if (!tr) e = mm = (i === cur ? 1 : 0)
+      else if (i === tr.from) { e = 1 - sstep(pr / .55); mm = 1 - sstep(pr / .3) }
+      else if (i === tr.to) { e = sstep((pr - .45) / .55); mm = sstep((pr - .72) / .28) }
+      else e = mm = 0
+      secInfo.set(sc, { e, py: H * (.42 + .16 * pr), idx: tr ? tr.to : i, m: 0, j: 0 })
+      const tv = Math.round(mm * 1000) / 1000
       if (sc._m !== tv) { sc._m = tv; sc.style.setProperty('--m', tv) }
     }
     const blobR = Math.min(52, W * .1)
@@ -289,8 +330,11 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
         ripX = (1 - k) * 2.6
       }
       R.set([x, yy, hw, hh], n * 4); Lf[n] = el.hasAttribute('data-line') ? me * me : 0
-      P.set([r * Math.max(e, .4), bev * Math.max(e, .3), ripX + parseFloat(el.dataset.rip || 0) + (el.matches(':hover') || (mouse.down && mouse.tx > b.left && mouse.tx < b.right && mouse.ty > b.top && mouse.ty < b.bottom) ? 1.6 : 0) + swirlNow * 2.2, tint < 0 ? 0 : (el.hasAttribute('data-tint') ? 1 : 0)], n * 4)
+      P.set([r * Math.max(e, .4), bev * Math.max(e, .3), ripX + parseFloat(el.dataset.rip || 0) + (el.matches(':hover') || (mouse.down && mouse.tx > b.left && mouse.tx < b.right && mouse.ty > b.top && mouse.ty < b.bottom) ? 1.6 : 0) + swirlNow * 2.2, el.hasAttribute('data-orange') ? 1 : tint < 0 ? 0 : (el.hasAttribute('data-tint') ? 1 : 0)], n * 4)
       n++
+    }
+    if (hb.a > .02 && n < MAX) {
+      R.set([hb.x, hb.y, hb.hw, hb.hh], n * 4); P.set([Math.min(30, hb.hh), Math.min(16, hb.hh * .45), .6, 0], n * 4); Lf[n] = hb.a * hb.a; n++
     }
     const introK = T < INTRO_END ? 26 + 110 * (1 - ease((T - 1.9) / 1.4)) : 0
     const swirl = Math.max(swirlNow, trans * .55)

@@ -482,3 +482,9 @@ h1{font-size:clamp(40px,min(5.6vw,10vh),96px)}
 section > *{opacity:var(--m,1)}
 .hero > .reveal-intro{opacity:calc(var(--intro,0) * var(--m,1))}
 @media (prefers-reduced-motion:reduce){section > *{opacity:1}}
+/* passagem de seção: trava a rolagem do dedo durante o 1 s da animação */
+html.sec-lock{overflow:hidden}
+/* texto com a caixa de metal da gota do mouse por trás */
+.on-metal{color:#fff !important;text-shadow:var(--emb) !important}
+.on-metal,.on-metal *{color:#1a1a1a !important;text-shadow:0 1px 0 rgba(255,255,255,.55) !important;-webkit-text-fill-color:#1a1a1a}
+.on-metal em,.on-metal em *{color:#d84a00 !important;-webkit-text-fill-color:#d84a00}
