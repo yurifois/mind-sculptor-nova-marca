@@ -426,3 +426,23 @@ h1{font-size:clamp(40px,min(5.6vw,10vh),96px)}
   .core-in{position:relative;inset:auto;padding-bottom:28px}
   #frentes .cards{scroll-padding-left:20px}
 }
+
+/* ===== 19/12: letras brancas em alto-relevo nas peças de metal + laranja só escuro e brilhoso ===== */
+/* laranja das letras: sem o laranja claro (que sumia no prata); tons escuros com uma faixa de brilho */
+:root{--metal-or:linear-gradient(0deg,#b9300b 0%,#d4470f 16%,#a8290a 38%,#8f2206 58%,#c23b0c 78%,#ff6a12 89%,#d24a10 100%)}
+.metal-txt,.core-big,.core-big span,.core-head b,.dial b,.card h3,.node b{
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.45)) drop-shadow(0 2px 3px rgba(60,12,0,.45))}
+/* branco em alto-relevo: luz em cima, sombra embaixo e um sombreado atrás para destacar no prata */
+:root{--emb:0 -1px 0 rgba(255,255,255,.45),0 1px 0 rgba(0,0,0,.7),0 2px 2px rgba(0,0,0,.5),0 3px 9px rgba(0,0,0,.4)}
+[data-chrome],.menu a,.pill,.card p,.core-head span,.core-stats b,.core-stats small,.com small{color:#fff;text-shadow:var(--emb)}
+.menu a:hover{color:#fff}
+.card p{border-bottom-color:rgba(255,255,255,.35)}
+.core-stats{border-top-color:rgba(255,255,255,.3)}
+.metal-txt{color:#fff;-webkit-text-fill-color:#fff;
+  text-shadow:0 -1px 0 rgba(255,220,180,.5),0 1px 0 rgba(90,20,0,.85),0 2px 3px rgba(70,15,0,.6),0 3px 8px rgba(40,8,0,.4)}
+.tag,.card-go{text-shadow:none}
+/* play e WhatsApp: ícones em alto-relevo */
+.play-ball svg{filter:drop-shadow(0 -1px 0 rgba(255,255,255,.45)) drop-shadow(0 1px 0 rgba(0,0,0,.7)) drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.wa svg{width:26px;height:26px;filter:drop-shadow(0 -1px 0 rgba(255,255,255,.5)) drop-shadow(0 1px 0 rgba(70,15,0,.75)) drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+/* letras em degradê laranja não levam a sombra de texto (ela aparece através do degradê) */
+.core-big,.core-big span,.core-head b,.dial b,.card h3,.node b{text-shadow:none}

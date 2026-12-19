@@ -59,7 +59,7 @@ function Hero() {
         <div className="hero-actions">
           <a className="pill big" href="#contato" data-tint data-chrome data-r="pill" data-intro data-delay=".2">Quero meu diagnóstico <Seta/></a>
           <a className="play" href="#encaixe" aria-label="Ver o encaixe" onClick={() => setTimeout(() => dispatchEvent(new Event("manifesto:play")), 700)}>
-            <span className="play-ball" data-chrome data-r="pill" data-intro data-delay=".26"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M2 1 17 10 2 19Z" fill="#141414"/></svg></span>
+            <span className="play-ball" data-chrome data-r="pill" data-intro data-delay=".26"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M2 1 17 10 2 19Z" fill="#fff"/></svg></span>
             <span><b>Ver o encaixe</b><small>00:21 · A MARCA</small></span>
           </a>
         </div>
@@ -259,8 +259,8 @@ export default function App() {
         <a href={whatsapp} target="_blank" rel="noopener noreferrer">(61) 99329-1126 · WHATSAPP</a>
       </footer>
     </main>
-    <a className="wa" href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Falar com a Mind Sculptor no WhatsApp" data-tint data-chrome data-r="pill">
-      <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#141414" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.2Z"/></svg>
+    <a className="wa" href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Falar com a Mind Sculptor no WhatsApp" data-chrome data-r="pill">
+      <svg width="22" height="22" viewBox="0 0 24 24"><defs><linearGradient id="wa-or" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#b9300b"/><stop offset=".38" stopColor="#a8290a"/><stop offset=".62" stopColor="#c23b0c"/><stop offset=".82" stopColor="#ff6a12"/><stop offset="1" stopColor="#d24a10"/></linearGradient></defs><path fill="url(#wa-or)" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.2Z"/></svg>
     </a>
   </>
 }

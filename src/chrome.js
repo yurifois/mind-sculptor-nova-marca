@@ -51,7 +51,7 @@ vec2 laser(vec2 p){
     float di=sdRB(p-R.xy,R.zw,min(P.x,min(R.z,R.w)));
     if(abs(di)>26.) continue;
     float L=4.*(R.z+R.w);
-    float head=mod(uTime*360.+float(i)*517.,L);
+    float head=mod(uTime*95.+float(i)*517.,L);   // devagar: não disputa atenção com a leitura
     float ds=mod(head-perim(p-R.xy,R.zw),L);          // distância atrás da cabeça do feixe
     float tl=min(170.,L*.22);
     float tail=exp(-ds/tl)+exp(-(L-ds)/14.);          // peças pequenas: rastro proporcional, não acende o contorno inteiro          // rastro longo atrás, ponta curta na frente
