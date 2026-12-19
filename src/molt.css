@@ -450,3 +450,26 @@ h1{font-size:clamp(40px,min(5.6vw,10vh),96px)}
 .com{padding-top:calc(clamp(10px,1.5vh,14px) + 5px)}
 .com small{display:block;margin-bottom:2px}
 @media (max-width:760px){.com{padding-top:13px}}
+
+/* ===== 19/12 (2): paleta sobre o prata =====
+   laranja vivo e saturado (sem o claro que sumia, sem o escuro que apagava);
+   branco com sombra leve (não fica sujo); legendas pequenas em grafite gravado (leem bem no prata) */
+:root{
+  --metal-or:linear-gradient(0deg,#cf4300 0%,#ee5600 28%,#ff6f12 58%,#ff8a2e 80%,#ff6a0a 100%);
+  --emb:0 1px 1px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.28);
+}
+.metal-txt,.core-big,.core-big span,.core-head b,.dial b,.card h3,.node b{
+  filter:drop-shadow(0 1px 0 rgba(90,22,0,.45)) drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.core-label,.dial small,.core-head span,.core-stats small,.com small{
+  color:#202020;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.wa svg{filter:drop-shadow(0 1px 0 rgba(90,22,0,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+
+/* linha laranja brilhante na margem de dentro das caixas grandes (onde a borda de metal é larga) */
+.core::after,.card::after,.com::after,.frame::after{content:"";position:absolute;pointer-events:none;
+  border:1.5px solid #ff7a1c;box-shadow:0 0 7px rgba(255,122,28,.55),inset 0 0 6px rgba(255,122,28,.3);opacity:var(--intro,1)}
+.core::after{inset:22px;border-radius:36px}
+.card::after{inset:17px;border-radius:27px}
+.com{position:relative}.com::after{inset:9px 11px;border-radius:999px}
+.frame::after{inset:13px;border-radius:33px;z-index:2}
+@media (max-width:760px){.core::after{inset:16px;border-radius:26px}.card::after{inset:14px;border-radius:24px}.com::after{inset:7px 9px}}
+@media (max-width:760px){.core-in{padding:28px 30px 32px}.core::after{inset:14px;border-radius:26px}}
