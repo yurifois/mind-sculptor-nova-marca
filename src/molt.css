@@ -446,3 +446,7 @@ h1{font-size:clamp(40px,min(5.6vw,10vh),96px)}
 .wa svg{width:26px;height:26px;filter:drop-shadow(0 -1px 0 rgba(255,255,255,.5)) drop-shadow(0 1px 0 rgba(70,15,0,.75)) drop-shadow(0 2px 4px rgba(0,0,0,.45))}
 /* letras em degradê laranja não levam a sombra de texto (ela aparece através do degradê) */
 .core-big,.core-big span,.core-head b,.dial b,.card h3,.node b{text-shadow:none}
+/* "COM A MIND SCULPTOR": desce, saindo do brilho de cima do metal, mais perto do selo laranja (sem colar) */
+.com{padding-top:calc(clamp(10px,1.5vh,14px) + 5px)}
+.com small{display:block;margin-bottom:2px}
+@media (max-width:760px){.com{padding-top:13px}}
