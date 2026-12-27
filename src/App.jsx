@@ -160,10 +160,10 @@ export default function App() {
       <Contato/>
 
       <section className="cena escuro fim" data-cena>
-        <i className="ninho" data-enche="1" data-mouse=".5" aria-hidden="true"/>
         <div className="maos" aria-hidden="true">
-          <img className="e" alt="" loading="lazy" src="/marmore/mao-esquerda.webp"/>
-          <img className="d" alt="" loading="lazy" src="/marmore/mao-direita.webp"/>
+          <i className="ninho" data-enche="1" data-mouse=".5"/>
+          <img className="e" alt="" src="/marmore/mao-esquerda.webp"/>
+          <img className="d" alt="" src="/marmore/mao-direita.webp"/>
         </div>
         <div className="gigante" aria-hidden="true">Mind Sculptor</div>
         <footer><span>© 2026 Mind Sculptor</span><span>Brasília/DF, todo o Brasil</span><a href={whatsapp} target="_blank" rel="noopener noreferrer">(61) 99329-1126</a></footer>
