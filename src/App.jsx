@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import { iniciarCabeca } from './cabeca.js'
+import { encaixar } from './encaixe.js'
 
 const whatsapp = 'https://wa.me/5561993291126'
 const MAOS = 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/'
@@ -83,9 +84,10 @@ export default function App() {
   useEffect(() => {
     const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches
     const parar = iniciarCabeca(canvas.current, { reduzido })
-    let lenis, raf
+    let lenis, raf, encaixe
     if (!reduzido && !matchMedia('(pointer: coarse)').matches) {
-      lenis = new Lenis({ lerp: .11, anchors: true })
+      lenis = new Lenis({ lerp: .11, anchors: true, virtualScroll: e => (encaixe ? encaixe.roda(e) : true) })
+      encaixe = encaixar(lenis)
       const loop = t => { lenis.raf(t); raf = requestAnimationFrame(loop) }
       raf = requestAnimationFrame(loop)
     }
@@ -108,7 +110,7 @@ export default function App() {
       requestAnimationFrame(sobe)
     }), { threshold: .6 })
     document.querySelectorAll('[data-n]').forEach(e => conta.observe(e))
-    return () => { parar(); cancelAnimationFrame(raf); lenis?.destroy(); io.disconnect(); conta.disconnect(); removeEventListener('scroll', rolar) }
+    return () => { parar(); encaixe?.parar(); cancelAnimationFrame(raf); lenis?.destroy(); io.disconnect(); conta.disconnect(); removeEventListener('scroll', rolar) }
   }, [])
   return <>
     <canvas ref={canvas} className="palco" aria-hidden="true"/>

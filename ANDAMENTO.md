@@ -17,6 +17,7 @@ Escolhido por Yuri em 27/12/2026: cards 79 + 85, com a cabeça do logo esculpida
 ## Arquivos
 - `src/cabeca.js`: motor 3D. Lugar e tamanho: `.ninho` no CSS; pose: atributos `data-*` em `src/App.jsx`. `src/estilo.css`: tokens no `:root`.
 - `public/marmore/`: `cabeca.bin` (peças e lascas) e `pedra.webp` (veios). Feitos por `previa/trabalho/` (`tracar.py` → `exportar.py` no Blender; `textura.py`), pasta só local.
+- `src/encaixe.js`: seção encaixa na tela (computador); no celular é `scroll-snap` no CSS, de propósito, para não travar o dedo.
 - Testes: `previa/trabalho/fotos.py` e `testes.py`. Versão antiga (metal): `previa/versao-metal/` e branch `main`.
 
 ## Exceções ao guia (template ou pedido do Yuri)
