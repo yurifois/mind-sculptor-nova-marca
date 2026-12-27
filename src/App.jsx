@@ -4,7 +4,6 @@ import { iniciarCabeca } from './cabeca.js'
 import { encaixar } from './encaixe.js'
 
 const whatsapp = 'https://wa.me/5561993291126'
-const MAOS = 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/'
 
 const etapas = [
   ['Diagnóstico', 'Negócio, margem, cliente e gargalo, antes de qualquer peça.'],
@@ -163,8 +162,8 @@ export default function App() {
       <section className="cena escuro fim" data-cena>
         <i className="ninho" data-enche="1" data-mouse=".5" aria-hidden="true"/>
         <div className="maos" aria-hidden="true">
-          <img className="e" alt="" loading="lazy" src={MAOS + '4c029f38-d0a0-46d1-9ebc-3edcdaa11fc1.png'}/>
-          <img className="d" alt="" loading="lazy" src={MAOS + '7eba3f06-a99e-44b8-bd46-7ccfaf6b2363.png'}/>
+          <img className="e" alt="" loading="lazy" src="/marmore/mao-esquerda.webp"/>
+          <img className="d" alt="" loading="lazy" src="/marmore/mao-direita.webp"/>
         </div>
         <div className="gigante" aria-hidden="true">Mind Sculptor</div>
         <footer><span>© 2026 Mind Sculptor</span><span>Brasília/DF, todo o Brasil</span><a href={whatsapp} target="_blank" rel="noopener noreferrer">(61) 99329-1126</a></footer>

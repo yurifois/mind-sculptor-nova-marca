@@ -1,6 +1,6 @@
-# Site novo da Mind Sculptor (mármore) · branch `novo-site-marmore`
+# Site novo da Mind Sculptor (mármore)
 
-Escolhido por Yuri em 27/12/2026: cards 79 + 85, com a cabeça do logo esculpida em mármore. **Não publicado: esperar o ok dele.**
+Escolhido por Yuri em 27/12/2026: cards 79 + 85, com a cabeça do logo esculpida em mármore. **Publicado em 27/12/2026 com o ok dele.**
 
 ## Tabela de cenas (um objeto só, camada fixa)
 | Seção | Onde está a cabeça | O que acontece |
@@ -18,12 +18,11 @@ Escolhido por Yuri em 27/12/2026: cards 79 + 85, com a cabeça do logo esculpida
 - `src/cabeca.js`: motor 3D. Lugar e tamanho: `.ninho` no CSS; pose: atributos `data-*` em `src/App.jsx`. `src/estilo.css`: tokens no `:root`.
 - `public/marmore/`: `cabeca.bin` (peças e lascas) e `pedra.webp` (veios). Feitos por `previa/trabalho/` (`tracar.py` → `exportar.py` no Blender; `textura.py`), pasta só local.
 - `src/encaixe.js`: seção encaixa na tela (computador); no celular é `scroll-snap` no CSS, de propósito, para não travar o dedo.
-- Testes: `previa/trabalho/fotos.py` e `testes.py`. Versão antiga (metal): `previa/versao-metal/` e branch `main`.
+- Testes: `previa/trabalho/fotos.py` e `testes.py`. Versão antiga (metal): `previa/versao-metal/` e commit `ddcc0d9`.
 
 ## Exceções ao guia (template ou pedido do Yuri)
 - Laranja em títulos e textos, não só em ações: pedido do Yuri. Botões em caixa normal e duas fontes sem serifa: template.
 - Espaço de 96px entre seções e letra de 88px na abertura: escala do template.
 
 ## Falta
-- Baixar as 2 imagens das mãos para o projeto (hoje carregam do endereço do template).
-- Testar num celular de verdade. Retoques do Yuri. Publicar só com o ok.
+- Testar num celular de verdade. Retoques do Yuri.
