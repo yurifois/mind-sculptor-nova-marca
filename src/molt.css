@@ -488,3 +488,12 @@ html.sec-lock{overflow:hidden}
 .on-metal{color:#fff !important;text-shadow:var(--emb) !important}
 .on-metal,.on-metal *{color:#1a1a1a !important;text-shadow:0 1px 0 rgba(255,255,255,.55) !important;-webkit-text-fill-color:#1a1a1a}
 .on-metal em,.on-metal em *{color:#d84a00 !important;-webkit-text-fill-color:#d84a00}
+
+/* celular: metal preso à página (rola junto com o texto), sem camadas pesadas por cima */
+.chrome-wrap{pointer-events:none}
+html.phone body{position:relative}
+html.phone .chrome-wrap{position:absolute;inset:0;overflow:hidden;z-index:0}
+html.phone canvas.chrome{position:absolute;will-change:transform}
+html.phone body::after{display:none}
+html.phone .bg-cinema{bottom:auto;height:100vh;height:100lvh}
+html.phone .wa{background:linear-gradient(160deg,#fff 0%,#c9ced4 28%,#7d848c 52%,#e9edf0 74%,#9aa1a8 100%);box-shadow:inset 0 1px 1px #fff,inset 0 -2px 4px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.45)}

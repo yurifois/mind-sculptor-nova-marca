@@ -164,15 +164,22 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
   const u = { res: U('uRes'), dpr: U('uDpr'), time: U('uTime'), k: U('uK'), n: U('uN'), r: U('uR'), p: U('uP'), mouse: U('uMouse'), tint: U('uTint'), shadow: U('uShadow'), light: U('uLight'), swirl: U('uSwirl'), l: U('uL') }
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
+  // celular: rolagem natural do aparelho. O metal rola colado no texto (camada presa à página, com
+  // sobra de PAD px em cima e embaixo) e não há passagem automática entre seções.
+  const phone = !manual && (matchMedia('(pointer: coarse)').matches || window.innerWidth <= 760)
+  const PAD = phone ? 100 : 0
+  document.documentElement.classList.toggle('phone', phone)
   let W = 0, H = 0, dpr = 1
   const resize = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.25)
+    // a barra de endereço do celular abre e fecha ao rolar: não redesenhar a tela por causa dela
+    if (phone && window.innerWidth === W && window.innerHeight <= H) return
+    dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.1 : 1.25)
     W = window.innerWidth; H = window.innerHeight
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr)
-    canvas.style.width = W + "px"; canvas.style.height = H + "px"
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round((H + PAD * 2) * dpr)
+    canvas.style.width = W + "px"; canvas.style.height = H + PAD * 2 + "px"
     gl.viewport(0, 0, canvas.width, canvas.height)
   }
-  resize(); addEventListener("resize", resize); window.visualViewport && visualViewport.addEventListener("resize", resize)
+  resize(); addEventListener("resize", resize); !phone && window.visualViewport && visualViewport.addEventListener("resize", resize)
 
   const touch = matchMedia('(pointer: coarse)').matches
   const mouse = { x: -999, y: -999, tx: -999, ty: -999, r: 0, tr: 0 }
@@ -206,7 +213,7 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
     tr = { from: cur, to, t0: t }; document.documentElement.classList.add('sec-lock')
     window.__lenis.scrollTo(target, { duration: 1, lock: true, force: true, easing: inOut })
   }
-  window.__goSection = id => { const el = id === '#topo' ? secs[0] : document.querySelector(id); const sc = el && el.closest('section'); const i = secs.indexOf(sc); if (i >= 0) goReq = i; return i >= 0 }
+  window.__goSection = id => { if (phone) return false; const el = id === '#topo' ? secs[0] : document.querySelector(id); const sc = el && el.closest('section'); const i = secs.indexOf(sc); if (i >= 0) goReq = i; return i >= 0 }
   // a gota do mouse vira uma caixa de metal atrás do texto que está embaixo dela
   const TXT = 'h1,h2,h3,p,li,blockquote', SKIP = '[data-chrome],form,.hero-index,.foot,.hero-foot,.top'
   const hb = { el: null, x: 0, y: 0, hw: 8, hh: 8, a: 0 }, rg = document.createRange()
@@ -259,7 +266,7 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
     // líquida, a página vai sozinha para a seção seguinte e a massa se separa formando as caixas e os textos
     const secInfo = new Map()
     let trans = 0   // quanto da tela está em passagem (funde mais o metal)
-    const lenis = window.__lenis, live = !reduced && lenis && secs.length
+    const lenis = window.__lenis, live = !phone && !reduced && lenis && secs.length
     if (live) {
       if (cur < 0) { cur = 0; secs.forEach((sc, i) => { if (sc.getBoundingClientRect().top <= H * .5) cur = i }) }
       const dy = y - prevY; prevY = y
@@ -301,13 +308,14 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
     }
     for (const el of els) {
       if (n >= MAX) break
+      if (phone && el.classList.contains('wa')) continue   // botão fixo: metal em CSS no celular
       const b = el.getBoundingClientRect()
       let s = state.get(el)
       if (!s) { s = { a: 0, delay: parseFloat(el.dataset.delay || 0), sec: el.closest('section') }; state.set(el, s) }
       const si = s.sec ? secInfo.get(s.sec) : null
       const me = si ? si.e : 1
       if (me <= 0 || b.width < 1) continue
-      if (me > .999 && (b.bottom < -80 || b.top > H + 80)) continue
+      if (me > .999 && (b.bottom < -80 - PAD || b.top > H + 80 + PAD)) continue
       const isIntro = el.hasAttribute('data-intro')
       let e
       if (isIntro) e = ease((intro.t - 1.85 - s.delay) / 1.25)
@@ -338,10 +346,14 @@ export function startChrome(canvas, { reduced = false, tint = 0, shadow = .36, l
     }
     const introK = T < INTRO_END ? 26 + 110 * (1 - ease((T - 1.9) / 1.4)) : 0
     const swirl = Math.max(swirlNow, trans * .55)
-    const k = 14 + Math.min(Math.abs(vel) * 1.2, 70) + introK + trans * 70 + (extraK ? extraK(t) : 0)
+    const k = 14 + Math.min(Math.abs(vel) * 1.2, phone ? 8 : 70) + introK + trans * 70 + (extraK ? extraK(t) : 0)
 
+    if (phone) {
+      for (let i = 0; i < n; i++) R[i * 4 + 1] += PAD
+      canvas.style.transform = `translate3d(0,${y - PAD}px,0)`
+    }
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
-    gl.uniform2f(u.res, W, H); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.time, t); gl.uniform1f(u.k, k)
+    gl.uniform2f(u.res, W, H + PAD * 2); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.time, t); gl.uniform1f(u.k, k)
     gl.uniform1i(u.n, n); gl.uniform4fv(u.r, R); gl.uniform4fv(u.p, P); gl.uniform1fv(u.l, Lf)
     gl.uniform3f(u.mouse, mouse.x, mouse.y, mouse.r); gl.uniform1f(u.tint, Math.max(tint, 0)); gl.uniform1f(u.shadow, shadow); gl.uniform1f(u.light, light); gl.uniform1f(u.swirl, swirl)
     gl.drawArrays(gl.TRIANGLES, 0, 3)

@@ -252,7 +252,7 @@ export default function App() {
         <source src="/video/fundo-corredor.mp4" type="video/mp4"/>
       </video>
     </div>}
-    <canvas ref={canvas} className="chrome" aria-hidden="true"/>
+    <div className="chrome-wrap" aria-hidden="true"><canvas ref={canvas} className="chrome"/></div>
     <main>
       <Hero/><Frentes/><Processo/><Manifesto/><Diferenca/><Contato/>
       <footer className="foot">
