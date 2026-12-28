@@ -31,8 +31,8 @@ Escolhido por Yuri em 27/12/2026: cards 79 + 85, com a cabeça do logo esculpida
 - Fundo e 3D: nada novo. A cabeça já é o objeto; outro fundo animado brigaria com ela.
 - Peças em `src/pecas.jsx`. Teste: `previa/trabalho/pecas.py`.
 
-## Botões escolhidos pelo Yuri (28/12/2026): B3 e B6 — aplicados no ramo `escolha-botoes-secoes`, NÃO publicado
-- **B3 (quebra-cabeça, classe `.peca`)**: abertura, formulário e chamada final. **B6 (luz na borda, classe `.brasa`)**: "Diagnóstico gratuito", no menu. O lugar de cada um foi sugestão nossa, não dele.
+## Botões escolhidos pelo Yuri (28/12/2026): B6 em todo o site
+- Palavras dele: "só b6 em todo site". Classe `.brasa` (peça `Botao` em `src/pecas.jsx`; `grande` nos principais): menu, abertura, formulário e chamada final. O B3 ficou guardado em `escolha/`.
 - Etapas e números: ele ainda não decidiu; ficam como hoje, com E1 a E3 e N1 a N3 guardadas em `escolha/`.
 - Prévia que abre sem servidor: `previa/Previa-do-site.html` (`node escolha/arquivo-unico.mjs src/main.jsx Previa-do-site.html`). Teste: `previa/trabalho/botoes.py`.
 

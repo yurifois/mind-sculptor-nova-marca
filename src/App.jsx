@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import { iniciarCabeca } from './cabeca.js'
 import { encaixar } from './encaixe.js'
-import { Botao, Brasa, Duvidas, Frentes, Troca } from './pecas.jsx'
+import { Botao, Duvidas, Frentes, Troca } from './pecas.jsx'
 
 const whatsapp = 'https://wa.me/5561993291126'
 
@@ -45,7 +45,7 @@ function Topo() {
   return <header className="topo">
     <a href="#topo" className="logo"><img src="/logo-marca.webp" alt="Mind Sculptor" width="640" height="628"/></a>
     <nav className="menu" aria-label="Seções"><a href="#processo">Processo</a><a href="#frentes">Frentes</a><a href="#numeros">Números</a><a href="#duvidas">Dúvidas</a></nav>
-    <Brasa href="#contato">Diagnóstico gratuito</Brasa>
+    <Botao href="#contato">Diagnóstico gratuito</Botao>
   </header>
 }
 
@@ -80,7 +80,7 @@ function Contato() {
       <label><span>Qual o seu objetivo em uma frase?</span><textarea name="objetivo" rows="2" placeholder="O que precisa mudar primeiro?"/></label>
       <input className="hp" type="text" name="website" tabIndex="-1" autoComplete="off" aria-hidden="true"/>
       <label className="consent"><input type="checkbox" name="consentimento" required/><span>Autorizo a Mind Sculptor a entrar em contato pelo WhatsApp com as informações que enviei.</span></label>
-      <Botao type="submit">Quero meu diagnóstico</Botao>
+      <Botao grande type="submit">Quero meu diagnóstico</Botao>
       <small className="status" aria-live="polite">{status}</small>
     </form>
     </div>
@@ -129,7 +129,7 @@ export default function App() {
         <div className="texto">
           <h1 className="sobe">Não é agência. <em>É escultura de marca.</em></h1>
           <p className="lead sobe">Mais de 10 anos de marketing e 30+ clientes atendidos, agora com uma agência inteira por trás.</p>
-          <Botao className="sobe" href="#contato">Quero meu diagnóstico</Botao>
+          <Botao grande className="sobe" href="#contato">Quero meu diagnóstico</Botao>
           <small className="nota sobe">Gratuito. Resposta em até 24h úteis.</small>
         </div>
       </section>
@@ -166,7 +166,7 @@ export default function App() {
       <section className="cena escuro fim" data-cena>
         <div className="chamada">
           <h2 className="sobe">Vamos tirar <em>o excesso?</em></h2>
-          <Botao className="sobe" href={whatsapp} target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</Botao>
+          <Botao grande className="sobe" href={whatsapp} target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</Botao>
         </div>
         <div className="maos" aria-hidden="true">
           <i className="ninho" data-enche="1" data-mouse=".5"/>
