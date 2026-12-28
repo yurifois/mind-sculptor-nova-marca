@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import { iniciarCabeca } from './cabeca.js'
 import { encaixar } from './encaixe.js'
+import { Botao, Duvidas, Frentes, Troca } from './pecas.jsx'
 
 const whatsapp = 'https://wa.me/5561993291126'
 
@@ -13,14 +14,14 @@ const etapas = [
 ]
 
 const frentes = [
-  ['Redes', 'Perfis que parecem marca, não mural de post.'],
-  ['Conteúdo', 'Pauta, roteiro e arte saindo do mesmo lugar.'],
-  ['Design', 'Logo, paleta e tom que ninguém confunde.'],
-  ['Páginas', 'Apresenta, convence e fecha no mesmo lugar.'],
-  ['Sistemas', 'Sob medida para o que hoje roda no improviso.'],
-  ['Tráfego', 'Meta e Google com verba que volta em venda.'],
-  ['SEO', 'Ser encontrado quando o cliente procura a solução.'],
-  ['Agentes', 'Automação treinada no seu jeito de vender.'],
+  ['Redes', 'Perfis que parecem marca, não mural de post.', 'Gestão de redes sociais'],
+  ['Conteúdo', 'Pauta, roteiro e arte saindo do mesmo lugar.', 'Criação de conteúdo'],
+  ['Design', 'Logo, paleta e tom que ninguém confunde.', 'Design e identidade visual'],
+  ['Páginas', 'Apresenta, convence e fecha no mesmo lugar.', 'Site ou landing page'],
+  ['Sistemas', 'Sob medida para o que hoje roda no improviso.', 'Aplicativo ou sistema'],
+  ['Tráfego', 'Meta e Google com verba que volta em venda.', 'Tráfego pago'],
+  ['SEO', 'Ser encontrado quando o cliente procura a solução.', 'Tráfego orgânico / SEO'],
+  ['Agentes', 'Automação treinada no seu jeito de vender.', 'Agentes e automação'],
 ]
 
 const diferencas = [
@@ -32,10 +33,18 @@ const diferencas = [
 
 const numeros = [[30, '+', 'clientes atendidos'], [10, '+', 'anos de marketing'], [3, '', 'anos de agência'], [8, '', 'frentes integradas']]
 
+const duvidas = [
+  ['O diagnóstico é gratuito mesmo?', 'É. Olhamos seu perfil, site e presença e mostramos os três gargalos que travam a sua venda.'],
+  ['Preciso contratar as oito frentes?', 'Não. Você escolhe só o que precisa agora, de uma frente à gestão completa.'],
+  ['E se eu não souber por onde começar?', 'Marque “Ainda não sei” no formulário. O diagnóstico vem antes de qualquer peça e mostra a ordem.'],
+  ['Vocês atendem fora de Brasília?', 'Sim. A base é em Brasília/DF e o atendimento é para todo o Brasil.'],
+  ['Quando vocês respondem?', 'Em até 24h úteis, pelo WhatsApp.'],
+]
+
 function Topo() {
   return <header className="topo">
     <a href="#topo" className="logo"><img src="/logo-marca.webp" alt="Mind Sculptor" width="640" height="628"/></a>
-    <nav className="menu" aria-label="Seções"><a href="#processo">Processo</a><a href="#frentes">Frentes</a><a href="#numeros">Números</a></nav>
+    <nav className="menu" aria-label="Seções"><a href="#processo">Processo</a><a href="#frentes">Frentes</a><a href="#numeros">Números</a><a href="#duvidas">Dúvidas</a></nav>
     <a className="bt" href="#contato">Diagnóstico gratuito</a>
   </header>
 }
@@ -66,12 +75,12 @@ function Contato() {
         <label><span>WhatsApp *</span><input name="telefone" required inputMode="tel" autoComplete="tel" placeholder="(61) 99999-9999"/></label>
       </div>
       <label><span>Empresa ou @ do Instagram</span><input name="empresa" autoComplete="organization" placeholder="Nome da empresa ou perfil"/></label>
-      <label><span>O que você precisa agora? *</span><select name="interesse" required defaultValue=""><option value="" disabled>Selecione</option><option>Gestão de redes sociais</option><option>Criação de conteúdo</option><option>Design e identidade visual</option><option>Site ou landing page</option><option>Aplicativo ou sistema</option><option>Tráfego pago</option><option>Tráfego orgânico / SEO</option><option>Treinamento em IA para a equipe</option><option>Gestão completa de marketing</option><option>Ainda não sei, preciso de ajuda</option></select></label>
+      <label><span>O que você precisa agora? *</span><select name="interesse" required defaultValue=""><option value="" disabled>Selecione</option><option>Gestão de redes sociais</option><option>Criação de conteúdo</option><option>Design e identidade visual</option><option>Site ou landing page</option><option>Aplicativo ou sistema</option><option>Tráfego pago</option><option>Tráfego orgânico / SEO</option><option>Agentes e automação</option><option>Treinamento em IA para a equipe</option><option>Gestão completa de marketing</option><option>Ainda não sei, preciso de ajuda</option></select></label>
       <label><span>Investimento mensal previsto</span><select name="investimento" defaultValue=""><option value="">Selecione</option><option>Ainda estou avaliando</option><option>Até R$ 1.500 / mês</option><option>R$ 1.500 a R$ 3.000 / mês</option><option>R$ 3.000 a R$ 6.000 / mês</option><option>Acima de R$ 6.000 / mês</option></select></label>
       <label><span>Qual o seu objetivo em uma frase?</span><textarea name="objetivo" rows="2" placeholder="O que precisa mudar primeiro?"/></label>
       <input className="hp" type="text" name="website" tabIndex="-1" autoComplete="off" aria-hidden="true"/>
       <label className="consent"><input type="checkbox" name="consentimento" required/><span>Autorizo a Mind Sculptor a entrar em contato pelo WhatsApp com as informações que enviei.</span></label>
-      <button className="bt fogo" type="submit">Quero meu diagnóstico</button>
+      <Botao type="submit">Quero meu diagnóstico</Botao>
       <small className="status" aria-live="polite">{status}</small>
     </form>
     </div>
@@ -120,7 +129,8 @@ export default function App() {
         <div className="texto">
           <h1 className="sobe">Não é agência. <em>É escultura de marca.</em></h1>
           <p className="lead sobe">Mais de 10 anos de marketing e 30+ clientes atendidos, agora com uma agência inteira por trás.</p>
-          <a className="bt fogo sobe" href="#contato">Quero meu diagnóstico</a>
+          <Botao className="sobe" href="#contato">Quero meu diagnóstico</Botao>
+          <small className="nota sobe">Gratuito. Resposta em até 24h úteis.</small>
         </div>
       </section>
 
@@ -139,17 +149,9 @@ export default function App() {
         </div>
       </section>
 
-      <section className="cena claro frentes" id="frentes" data-cena>
-        <i className="ninho" data-giro="1" data-enche=".12" aria-hidden="true"/>
-        <h2 className="sobe">Uma mente. <em>Oito formas.</em></h2>
-        <div className="lista">{frentes.map(([a, b]) => <a key={a} href="#contato" className="sobe"><b>{a}</b><span>{b}</span><i aria-hidden="true">↗</i></a>)}</div>
-      </section>
+      <Frentes itens={frentes}/>
 
-      <section className="cena claro troca" data-cena>
-        <h2 className="sobe">O que muda <em>quando alguém esculpe.</em></h2>
-        <i className="ninho" data-giro="1" data-enche=".4" aria-hidden="true"/>
-        <ul>{diferencas.map(([sem, com]) => <li key={sem} className="sobe"><s>{sem}</s><b>{com}</b></li>)}</ul>
-      </section>
+      <Troca itens={diferencas}/>
 
       <section className="cena escuro numeros" id="numeros" data-cena>
         <i className="ninho" data-giro="1" data-enche=".66" data-luz=".62" aria-hidden="true"/>
@@ -157,9 +159,15 @@ export default function App() {
         <div className="cartoes">{numeros.map(([n, s, t]) => <div key={t} className="cartao sobe"><strong data-n={n}>{n}<em>{s}</em></strong><span>{t}</span></div>)}</div>
       </section>
 
+      <Duvidas itens={duvidas}/>
+
       <Contato/>
 
       <section className="cena escuro fim" data-cena>
+        <div className="chamada">
+          <h2 className="sobe">Vamos tirar <em>o excesso?</em></h2>
+          <Botao className="sobe" href={whatsapp} target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</Botao>
+        </div>
         <div className="maos" aria-hidden="true">
           <i className="ninho" data-enche="1" data-mouse=".5"/>
           <img className="e" alt="" src="/marmore/mao-esquerda.webp"/>
