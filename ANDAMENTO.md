@@ -35,6 +35,7 @@ Escolhido por Yuri em 27/12/2026: cards 79 + 85, com a cabeça do logo esculpida
 - `escolha.html` + `escolha/` (só local: o build publica apenas o `index.html`). Botões B1 a B6, etapas E1 a E3, números N1 a N3; sem marcar = fica como hoje.
 - Origem: B4 inspirado no botão de vidro âmbar do template 85 (galeria do Yuri); B1 é o atual; o resto é código próprio. CopIA: 1 busca, nenhum código novo (total do site: 3 de 4).
 - `src/cabeca.js`: `data-quebra` e `data-giro` agora podem mudar com a seção aberta (usado na E2).
+- Para abrir sem servidor: `previa/Escolha-botoes-e-secoes.html` (gerado por `node escolha/arquivo-unico.mjs`).
 - Testes: `previa/trabalho/escolha.py` e `escolha_uso.py`. Depois da escolha: levar só as peças escolhidas para `src/` e publicar só com o ok dele.
 
 ## Arquivos

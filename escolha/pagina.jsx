@@ -28,7 +28,7 @@ function antigo(texto) {
 function Pagina() {
   const canvas = useRef(null), [vendo, setVendo] = useState('B'), [aviso, setAviso] = useState('')
   const [esc, setEsc] = useState(() => { try { return JSON.parse(localStorage.escolha) } catch { return {} } })
-  const marca = id => setEsc(e => { const n = { ...e, [id[0]]: e[id[0]] === id ? undefined : id }; localStorage.escolha = JSON.stringify(n); return n })
+  const marca = id => setEsc(e => { const n = { ...e, [id[0]]: e[id[0]] === id ? undefined : id }; try { localStorage.escolha = JSON.stringify(n) } catch { /* sem memória, segue */ } return n })
   useEffect(() => {
     const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches, parar = iniciarCabeca(canvas.current, { reduzido })
     let lenis, raf, encaixe
