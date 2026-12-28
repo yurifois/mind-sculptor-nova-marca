@@ -6,6 +6,13 @@
 .provar .bt,.provar .op{justify-self:start}
 .menu span{padding:var(--e1) var(--e2);font-size:var(--t1);font-weight:550}
 
+/* botão que estava no ar em 28/12 (B1) */
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--e3);border:0;border-radius:var(--r4);background:var(--tinta);color:var(--claro);font:600 var(--t2)/1 var(--corpo);cursor:pointer;box-shadow:var(--s1);transition:background var(--rapido) var(--curva),box-shadow var(--rapido) var(--curva),scale var(--rapido) var(--curva),opacity var(--entrada) var(--curva),translate var(--entrada) var(--curva)}
+.bt:hover{box-shadow:var(--s2)} .bt:active{scale:.97} .bt:disabled{opacity:.5;cursor:default}
+.bt.fogo{background:var(--acento);color:var(--tinta)} .bt.fogo:hover{background:var(--acento-hover);box-shadow:var(--brilho)}
+.bt .bola{background:var(--tinta);color:var(--acento)} .bt.fogo{border-radius:var(--rp);gap:var(--e2);padding:6px 6px 6px var(--e3)}
+.bt:hover .bola svg{animation:atravessa .5s var(--curva)}
+
 /* vitrine */
 .vitrine{--lx:88%;--ly:200px;justify-content:flex-start;padding-top:var(--e6)}
 .vitrine .ninho{width:min(20vw,220px);right:var(--lado);top:var(--e4)}

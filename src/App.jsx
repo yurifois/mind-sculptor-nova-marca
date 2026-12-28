@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import { iniciarCabeca } from './cabeca.js'
 import { encaixar } from './encaixe.js'
-import { Botao, Duvidas, Frentes, Troca } from './pecas.jsx'
+import { Botao, Brasa, Duvidas, Frentes, Troca } from './pecas.jsx'
 
 const whatsapp = 'https://wa.me/5561993291126'
 
@@ -45,7 +45,7 @@ function Topo() {
   return <header className="topo">
     <a href="#topo" className="logo"><img src="/logo-marca.webp" alt="Mind Sculptor" width="640" height="628"/></a>
     <nav className="menu" aria-label="Seções"><a href="#processo">Processo</a><a href="#frentes">Frentes</a><a href="#numeros">Números</a><a href="#duvidas">Dúvidas</a></nav>
-    <a className="bt" href="#contato">Diagnóstico gratuito</a>
+    <Brasa href="#contato">Diagnóstico gratuito</Brasa>
   </header>
 }
 

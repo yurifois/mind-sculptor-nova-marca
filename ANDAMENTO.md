@@ -31,7 +31,12 @@ Escolhido por Yuri em 27/12/2026: cards 79 + 85, com a cabeça do logo esculpida
 - Fundo e 3D: nada novo. A cabeça já é o objeto; outro fundo animado brigaria com ela.
 - Peças em `src/pecas.jsx`. Teste: `previa/trabalho/pecas.py`.
 
-## Página de escolha (28/12/2026) — ramo `escolha-botoes-secoes`, esperando o Yuri escolher
+## Botões escolhidos pelo Yuri (28/12/2026): B3 e B6 — aplicados no ramo `escolha-botoes-secoes`, NÃO publicado
+- **B3 (quebra-cabeça, classe `.peca`)**: abertura, formulário e chamada final. **B6 (luz na borda, classe `.brasa`)**: "Diagnóstico gratuito", no menu. O lugar de cada um foi sugestão nossa, não dele.
+- Etapas e números: ele ainda não decidiu; ficam como hoje, com E1 a E3 e N1 a N3 guardadas em `escolha/`.
+- Prévia que abre sem servidor: `previa/Previa-do-site.html` (`node escolha/arquivo-unico.mjs src/main.jsx Previa-do-site.html`). Teste: `previa/trabalho/botoes.py`.
+
+## Página de escolha (28/12/2026)
 - `escolha.html` + `escolha/` (só local: o build publica apenas o `index.html`). Botões B1 a B6, etapas E1 a E3, números N1 a N3; sem marcar = fica como hoje.
 - Origem: B4 inspirado no botão de vidro âmbar do template 85 (galeria do Yuri); B1 é o atual; o resto é código próprio. CopIA: 1 busca, nenhum código novo (total do site: 3 de 4).
 - `src/cabeca.js`: `data-quebra` e `data-giro` agora podem mudar com a seção aberta (usado na E2).
