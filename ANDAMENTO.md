@@ -15,7 +15,7 @@ Escolhido por Yuri em 27/12/2026: cards 79 + 85, com a cabeça do logo esculpida
 | Contato | direita, fixa | toda laranja, segue o mouse |
 | Fim | pequena, entre as mãos | toda laranja |
 
-## Melhorias com as duas galerias (28/12/2026) — ramo `melhorias-galerias`, NÃO publicado, falta o ok do Yuri
+## Melhorias com as duas galerias (28/12/2026) — publicado em 28/12/2026 com o ok dele (versão anterior: commit `9038177`)
 | Seção | O que estava fraco | O que mudou | De onde veio |
 |---|---|---|---|
 | Botões | comuns | círculo com seta que atravessa no hover | CopIA `cmp--bt-hover-mouse-com-circulo-laranja-1031` |
@@ -42,5 +42,5 @@ Escolhido por Yuri em 27/12/2026: cards 79 + 85, com a cabeça do logo esculpida
 - Espaço de 96px entre seções e letra de 88px na abertura: escala do template.
 
 ## Falta
-- Do Yuri: ok para publicar; depoimentos reais com autorização (o site não tem prova de cliente); conferir as respostas das dúvidas.
+- Do Yuri: depoimentos reais com autorização (o site não tem prova de cliente); conferir as respostas das dúvidas.
 - Testar num celular de verdade. Retoques do Yuri.
