@@ -31,6 +31,12 @@ Escolhido por Yuri em 27/12/2026: cards 79 + 85, com a cabeça do logo esculpida
 - Fundo e 3D: nada novo. A cabeça já é o objeto; outro fundo animado brigaria com ela.
 - Peças em `src/pecas.jsx`. Teste: `previa/trabalho/pecas.py`.
 
+## Página de escolha (28/12/2026) — ramo `escolha-botoes-secoes`, esperando o Yuri escolher
+- `escolha.html` + `escolha/` (só local: o build publica apenas o `index.html`). Botões B1 a B6, etapas E1 a E3, números N1 a N3; sem marcar = fica como hoje.
+- Origem: B4 inspirado no botão de vidro âmbar do template 85 (galeria do Yuri); B1 é o atual; o resto é código próprio. CopIA: 1 busca, nenhum código novo (total do site: 3 de 4).
+- `src/cabeca.js`: `data-quebra` e `data-giro` agora podem mudar com a seção aberta (usado na E2).
+- Testes: `previa/trabalho/escolha.py` e `escolha_uso.py`. Depois da escolha: levar só as peças escolhidas para `src/` e publicar só com o ok dele.
+
 ## Arquivos
 - `src/cabeca.js`: motor 3D. Lugar e tamanho: `.ninho` no CSS; pose: atributos `data-*` em `src/App.jsx`. `src/estilo.css`: tokens no `:root`.
 - `public/marmore/`: `cabeca.bin` (peças e lascas) e `pedra.webp` (veios). Feitos por `previa/trabalho/` (`tracar.py` → `exportar.py` no Blender; `textura.py`), pasta só local.

@@ -105,7 +105,7 @@ export function iniciarCabeca(canvas, { reduzido = false } = {}) {
 
   const cenas = [...document.querySelectorAll('[data-cena]')].map(el => {
     const ninho = el.querySelector('.ninho'), d = ninho.dataset, v = (k, p) => parseFloat(d[k] ?? p)
-    return { el, ninho, quebra: v('quebra', 1), get enche() { return v('enche', 0) }, giro: v('giro', 0), lado: v('lado', 0), mouse: v('mouse', 0), luz: v('luz', 1), fixo: 'fixo' in d }
+    return { el, ninho, get quebra() { return v('quebra', 1) }, get enche() { return v('enche', 0) }, get giro() { return v('giro', 0) }, lado: v('lado', 0), mouse: v('mouse', 0), luz: v('luz', 1), fixo: 'fixo' in d }
   })
   let W = 0, H = 0
   const medir = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (w === W && h === H) return; W = w; H = h; rd.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix() }
